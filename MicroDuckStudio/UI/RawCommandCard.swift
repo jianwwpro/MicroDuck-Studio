@@ -28,7 +28,7 @@ struct RawCommandCard: View {
                     guard !busy else { return }
                     let parsed = JSONValue.parse(text)
                     guard parsed.objectValue != nil else {
-                        result = .failure("请输入有效的 JSON 对象")
+                        result = .failure(L("请输入有效的 JSON 对象"))
                         return
                     }
                     busy = true
@@ -41,11 +41,11 @@ struct RawCommandCard: View {
                 }
                 if let result {
                     if result.ok {
-                        Banner(kind: .ok, text: "已发送")
+                        Banner(kind: .ok, text: L("已发送"))
                     } else {
                         Banner(kind: .error, text: result.message)
                     }
-                    RawJSONDisclosure(title: "回执", value: result.raw)
+                    RawJSONDisclosure(title: L("回执"), value: result.raw)
                 }
             }
             .padding(.top, 8)

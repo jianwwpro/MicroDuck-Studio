@@ -46,7 +46,7 @@ struct LogsDiagnosticsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Banner(kind: .info, text: "诊断包与日志可能包含网络与配置信息，请只分享给可信对象")
+                Banner(kind: .info, text: L("诊断包与日志可能包含网络与配置信息，请只分享给可信对象"))
                 infoCard
                 logsCard
                 exportCard
@@ -62,17 +62,17 @@ struct LogsDiagnosticsView: View {
     // MARK: - 系统信息
 
     private var infoCard: some View {
-        StudioCard("当前状态", systemImage: "info.circle.fill") {
-            InfoRow(label: "服务器", value: client.serverURLString, systemImage: "network", monospaced: true)
-            InfoRow(label: "连接", value: client.connection.label, systemImage: "wifi")
-            InfoRow(label: "Studio 版本", value: client.serverVersion.isEmpty ? "—" : client.serverVersion, systemImage: "shippingbox", monospaced: true)
+        StudioCard(L("当前状态"), systemImage: "info.circle.fill") {
+            InfoRow(label: L("服务器"), value: client.serverURLString, systemImage: "network", monospaced: true)
+            InfoRow(label: L("连接"), value: client.connection.label, systemImage: "wifi")
+            InfoRow(label: L("Studio 版本"), value: client.serverVersion.isEmpty ? "—" : client.serverVersion, systemImage: "shippingbox", monospaced: true)
             if let st = client.state {
-                InfoRow(label: "主程序 build", value: st.build.isEmpty ? "—" : st.build, systemImage: "cpu", monospaced: true)
-                InfoRow(label: "设备", value: st.duckLabel ?? "—", systemImage: "bird")
-                InfoRow(label: "姿势", value: st.posture.label, systemImage: st.posture.symbol)
-                InfoRow(label: "日志条数", value: "\(client.logs.count) 条（最多保留 800 条）", systemImage: "doc.text")
+                InfoRow(label: L("主程序 build"), value: st.build.isEmpty ? "—" : st.build, systemImage: "cpu", monospaced: true)
+                InfoRow(label: L("设备"), value: st.duckLabel ?? "—", systemImage: "bird")
+                InfoRow(label: L("姿势"), value: st.posture.label, systemImage: st.posture.symbol)
+                InfoRow(label: L("日志条数"), value: L("%@ 条（最多保留 800 条）", String(describing: client.logs.count)), systemImage: "doc.text")
             } else if !client.connection.isOpen {
-                EmptyHint(text: "还没收到状态快照", systemImage: "wifi.slash")
+                EmptyHint(text: L("还没收到状态快照"), systemImage: "wifi.slash")
             }
             if let err = client.lastError, !err.isEmpty { InlineMessage(text: err) }
         }
@@ -81,67 +81,67 @@ struct LogsDiagnosticsView: View {
     // MARK: - 日志
 
     private var logsCard: some View {
-        StudioCard("实时日志", systemImage: "doc.text.magnifyingglass", trailing: AnyView(
+        StudioCard(L("实时日志"), systemImage: "doc.text.magnifyingglass", trailing: AnyView(
             HStack(spacing: 8) {
                 if loadingLogs { ProgressView().controlSize(.small) }
-                Button("刷新") { Task { await reloadLogs() } }
+                Button(L("刷新")) { Task { await reloadLogs() } }
                     .font(.caption.weight(.semibold))
                     .disabled(loadingLogs)
             }
         )) {
-            LabeledTextField(label: "搜索日志（消息 / 分类 / 原始文本）", text: $search, placeholder: "输入关键字过滤")
+            LabeledTextField(label: L("搜索日志（消息 / 分类 / 原始文本）"), text: $search, placeholder: L("输入关键字过滤"))
             VStack(alignment: .leading, spacing: 5) {
-                Text("级别").font(.caption.weight(.medium)).foregroundStyle(.secondary)
-                Picker("级别", selection: $level) {
-                    Text("全部").tag("all")
-                    Text("错误").tag("error")
-                    Text("警告").tag("warn")
-                    Text("信息").tag("info")
+                Text(L("级别")).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                Picker(L("级别"), selection: $level) {
+                    Text(L("全部")).tag("all")
+                    Text(L("错误")).tag("error")
+                    Text(L("警告")).tag("warn")
+                    Text(L("信息")).tag("info")
                 }
                 .pickerStyle(.segmented)
             }
             HStack(spacing: 8) {
-                Picker("分类", selection: $category) {
-                    Text("全部分类").tag("all")
+                Picker(L("分类"), selection: $category) {
+                    Text(L("全部分类")).tag("all")
                     ForEach(categories, id: \.self) { cat in
                         Text(cat).tag(cat)
                     }
                 }
                 .pickerStyle(.menu)
                 if !category.isEmpty, category != "all" {
-                    Button("清除") { category = "all" }
+                    Button(L("清除")) { category = "all" }
                         .font(.caption.weight(.semibold))
                 }
                 Spacer()
-                Text("\(filtered.count) / \(client.logs.count) 条")
+                Text(L("%@ / %@ 条", String(describing: filtered.count), String(describing: client.logs.count)))
                     .font(.caption2).foregroundStyle(.secondary)
             }
             HStack(spacing: 8) {
-                ActionButton(title: paused ? "继续自动滚动" : "暂停自动滚动",
+                ActionButton(title: paused ? L("继续自动滚动") : L("暂停自动滚动"),
                              systemImage: paused ? "play.fill" : "pause.fill",
                              tint: paused ? .green : .orange, disabled: false) {
                     paused.toggle()
                 }
-                ActionButton(title: "清空本地日志", systemImage: "trash", tint: .red,
+                ActionButton(title: L("清空本地日志"), systemImage: "trash", tint: .red,
                              disabled: client.logs.isEmpty) {
                     client.clearLogs()
-                    message = "已清空本机显示的日志（不影响鸭子上保存的日志）"
+                    message = L("已清空本机显示的日志（不影响鸭子上保存的日志）")
                 }
             }
             if let message {
                 Text(message).font(.footnote).foregroundStyle(.secondary)
             }
             if client.logs.isEmpty {
-                Text("暂无日志").foregroundStyle(.secondary)
+                Text(L("暂无日志")).foregroundStyle(.secondary)
             } else if filtered.isEmpty {
-                Text("没有符合筛选条件的日志").foregroundStyle(.secondary)
+                Text(L("没有符合筛选条件的日志")).foregroundStyle(.secondary)
             } else {
                 logsList
                 Button {
                     UIPasteboard.general.string = filtered.map(\.line).joined(separator: "\n")
-                    message = "已复制 \(filtered.count) 条日志"
+                    message = L("已复制 %@ 条日志", String(describing: filtered.count))
                 } label: {
-                    Label("复制筛选后的日志", systemImage: "doc.on.doc")
+                    Label(L("复制筛选后的日志"), systemImage: "doc.on.doc")
                 }
                 .buttonStyle(SoftActionButtonStyle(tint: .blue))
             }
@@ -199,17 +199,17 @@ struct LogsDiagnosticsView: View {
     // MARK: - 导出
 
     private var exportCard: some View {
-        StudioCard("导出诊断", systemImage: "square.and.arrow.up.fill") {
+        StudioCard(L("导出诊断"), systemImage: "square.and.arrow.up.fill") {
             if let err = diagError { InlineMessage(text: err) }
             HStack(spacing: 8) {
-                ActionButton(title: diagBusy ? "正在生成诊断包…" : "导出诊断包（ZIP）",
+                ActionButton(title: diagBusy ? L("正在生成诊断包…") : L("导出诊断包（ZIP）"),
                              systemImage: "doc.zipper", tint: .blue, prominent: true,
                              busy: diagBusy, disabled: diagBusy || profileBusy || !client.connection.isOpen) {
                     Task { await downloadDiagnostics() }
                 }
                 if let file = diagFile {
                     ShareLink(item: file.url) {
-                        Label("分享 ZIP", systemImage: "square.and.arrow.up")
+                        Label(L("分享 ZIP"), systemImage: "square.and.arrow.up")
                             .font(.subheadline.weight(.semibold))
                             .padding(.horizontal, 12).frame(minHeight: 40)
                             .foregroundStyle(.blue)
@@ -220,14 +220,14 @@ struct LogsDiagnosticsView: View {
             Divider()
             if let err = profileError { InlineMessage(text: err) }
             HStack(spacing: 8) {
-                ActionButton(title: profileBusy ? "正在导出档案…" : "导出鸭子档案（JSON）",
+                ActionButton(title: profileBusy ? L("正在导出档案…") : L("导出鸭子档案（JSON）"),
                              systemImage: "doc.text.fill", tint: .teal,
                              busy: profileBusy, disabled: diagBusy || profileBusy || !client.connection.isOpen) {
                     Task { await downloadProfile() }
                 }
                 if let file = profileFile {
                     ShareLink(item: file.url) {
-                        Label("分享 JSON", systemImage: "square.and.arrow.up")
+                        Label(L("分享 JSON"), systemImage: "square.and.arrow.up")
                             .font(.subheadline.weight(.semibold))
                             .padding(.horizontal, 12).frame(minHeight: 40)
                             .foregroundStyle(.teal)
@@ -254,7 +254,7 @@ struct LogsDiagnosticsView: View {
         let result = await client.download("/api/diag", timeout: 120)
         diagBusy = false
         guard let data = result.data, !data.isEmpty else {
-            diagError = result.error ?? "诊断包导出失败"
+            diagError = result.error ?? L("诊断包导出失败")
             return
         }
         let stamp = timestamp()
@@ -262,7 +262,7 @@ struct LogsDiagnosticsView: View {
         if let exported = writeTemp(data, name: name) {
             diagFile = exported
         } else {
-            diagError = "无法写入临时文件"
+            diagError = L("无法写入临时文件")
         }
     }
 
@@ -273,7 +273,7 @@ struct LogsDiagnosticsView: View {
         let result = await client.download("/api/profile", timeout: 60)
         profileBusy = false
         guard let data = result.data, !data.isEmpty else {
-            profileError = result.error ?? "鸭子档案导出失败"
+            profileError = result.error ?? L("鸭子档案导出失败")
             return
         }
         let stamp = timestamp()
@@ -281,7 +281,7 @@ struct LogsDiagnosticsView: View {
         if let exported = writeTemp(data, name: name) {
             profileFile = exported
         } else {
-            profileError = "无法写入临时文件"
+            profileError = L("无法写入临时文件")
         }
     }
 

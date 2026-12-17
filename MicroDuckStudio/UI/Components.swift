@@ -229,7 +229,7 @@ struct JSONFieldsView: View {
         VStack(alignment: .leading, spacing: 8) {
             if let title { Text(title).font(.subheadline.weight(.semibold)) }
             if object.isEmpty {
-                Text("没有数据").font(.footnote).foregroundStyle(.secondary)
+                Text(L("没有数据")).font(.footnote).foregroundStyle(.secondary)
             } else {
                 ForEach(sortedKeys, id: \.self) { key in
                     if let value = object[key] {
@@ -248,7 +248,7 @@ struct JSONValueRow: View {
     private var display: String {
         switch value {
         case .null: return "—"
-        case .bool(let b): return b ? "是" : "否"
+        case .bool(let b): return b ? L("是") : L("否")
         case .number(let n): return Format.number(n, digits: 2)
         case .string(let s): return s
         case .array, .object: return value.encodedString()
@@ -371,7 +371,7 @@ struct EStopToolbarButton: View {
             Task {
                 let result = await client.relax()
                 busy = false
-                client.notifyResult(result, success: "已发送卸力")
+                client.notifyResult(result, success: L("已发送卸力"))
             }
         } label: {
             HStack(spacing: 5) {
@@ -380,7 +380,7 @@ struct EStopToolbarButton: View {
                     Image(systemName: client.state?.estopConfirmed == true ? "checkmark.shield.fill" : "bolt.slash.fill")
                         .font(.caption.weight(.bold))
                 }
-                Text(client.state?.estopConfirmed == true ? "已卸力" : "卸力")
+                Text(client.state?.estopConfirmed == true ? L("已卸力") : L("卸力"))
                     .font(.caption.weight(.bold))
             }
             .padding(.horizontal, 10)
@@ -390,7 +390,7 @@ struct EStopToolbarButton: View {
         }
         .disabled(client.connection != .open || busy)
         .opacity(client.connection == .open ? 1 : 0.5)
-        .accessibilityLabel("急停：让全部舵机卸力")
+        .accessibilityLabel(L("急停：让全部舵机卸力"))
     }
 
     private var color: Color {
@@ -455,7 +455,7 @@ struct ConfirmDeleteButton: View {
         Button(role: .destructive) { asking = true } label: { Text(title) }
             .confirmationDialog(title, isPresented: $asking, titleVisibility: .visible) {
                 Button(title, role: .destructive) { action() }
-                Button("取消", role: .cancel) {}
+                Button(L("取消"), role: .cancel) {}
             } message: {
                 Text(message)
             }
@@ -476,7 +476,7 @@ struct ConnectionStrip: View {
                 Text(client.lastError ?? client.connection.label)
                     .font(.caption.weight(.medium)).lineLimit(2)
                 Spacer(minLength: 4)
-                Button("重连") {
+                Button(L("重连")) {
                     Task { await client.connectToServer() }
                 }
                 .font(.caption.weight(.bold))
@@ -496,12 +496,12 @@ struct ConnectionBadge: View {
     var body: some View {
         HStack(spacing: 5) {
             Circle().fill(client.connection.color).frame(width: 7, height: 7)
-            Text(client.connection.isOpen ? "在线" : client.connection.label)
+            Text(client.connection.isOpen ? L("在线") : client.connection.label)
                 .font(.caption2.weight(.semibold))
                 .lineLimit(1)
         }
         .foregroundStyle(.secondary)
-        .accessibilityLabel("连接状态：\(client.connection.label)")
+        .accessibilityLabel(L("连接状态：%@", String(describing: client.connection.label)))
     }
 }
 

@@ -4,12 +4,14 @@ import UIKit
 @main
 struct MicroDuckStudioApp: App {
     @StateObject private var client = StudioClient()
+    @StateObject private var language = AppLanguage.shared
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(client)
+                .environmentObject(language)
                 .onChange(of: scenePhase) { _, phase in
                     client.setAppVisible(phase == .active)
                 }
@@ -19,6 +21,7 @@ struct MicroDuckStudioApp: App {
 
 struct RootView: View {
     @EnvironmentObject var client: StudioClient
+    @EnvironmentObject var language: AppLanguage
     @State private var didInitialBackfill = false
 
     var body: some View {
@@ -42,6 +45,7 @@ struct RootView: View {
         }
         .animation(.easeInOut(duration: 0.2), value: client.bootstrapped)
         .animation(.easeInOut(duration: 0.2), value: client.session != nil)
+        .id(language.effectiveCode)
     }
 
     private func backfillOnce() async {

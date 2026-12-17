@@ -14,6 +14,7 @@
 		176B6C49EF4A0542FE25B1CF /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A203217F15FFB6D70764BE3 /* Models.swift */; };
 		201B2D17BEBFF6FA3E71B5A4 /* ServerSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B42CCFD630C3C31B0355A72 /* ServerSettingsView.swift */; };
 		29E49361A1CDBDC13133FB16 /* MainShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E306830BFC56A439A08EF45E /* MainShell.swift */; };
+		2F58693143733892318A23A7 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FF16856FE28F15F87353A4C /* Localization.swift */; };
 		335449F76C7509CF4F5CAF0C /* ActionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFBE41E561FF49A241C31EC /* ActionsView.swift */; };
 		39211411581C2581D3925415 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 19C932D3F1464C58782E0B5D /* Assets.xcassets */; };
 		42A13FFE701B3159C0B64BEE /* CalibrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7474CC218B51C2DA73DE94BB /* CalibrationView.swift */; };
@@ -24,6 +25,7 @@
 		5B7DB39866A783723803CD44 /* ImuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC470CBEC066F4D657FB1E92 /* ImuView.swift */; };
 		5BD702B8D564C1F9905E3CCA /* LogsDiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C0896A42911B64AAD9DE0FE /* LogsDiagnosticsView.swift */; };
 		5EA8FF380D868DCEB395300E /* LANScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8519DD9014638021220591F2 /* LANScanner.swift */; };
+		5F260012EBCF64B6E5D33BB7 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 9DA10DFC09089DF201CAD33B /* InfoPlist.strings */; };
 		650BA39A1E53EE1856AAA8C7 /* ServosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BBB9C73D017EA4D96CEC6ED /* ServosView.swift */; };
 		689C1A2DC173A77D5C81EE82 /* GamepadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F4E19E75D2BB685B20AACB /* GamepadManager.swift */; };
 		6E18877607B88BA7E6661C29 /* PlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 498A90622F843D51524F7201 /* PlayView.swift */; };
@@ -43,21 +45,26 @@
 		E83B6C36694E3317FD7661C1 /* TuneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41D78E9C19B39FE0550FD573 /* TuneView.swift */; };
 		E8D21EF5B55FEAAB0BF923AA /* model.json in Resources */ = {isa = PBXBuildFile; fileRef = 7AD3214F497ACA7DA3A26C58 /* model.json */; };
 		ECFE2894D5FBD57BD42A5A17 /* LanScanPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D8FF26E740AF6ADC825170A /* LanScanPanel.swift */; };
+		EDBCF05A273F416A6D815CFD /* en.json in Resources */ = {isa = PBXBuildFile; fileRef = 09E74AFB59F57C1593C8BB36 /* en.json */; };
 		F22DC60F1081E009EFB693A2 /* StudioClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3376AE2B79308D76E5945941 /* StudioClient.swift */; };
 		F31F726829FDEB942F12D9FB /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 883C9D4B848AA595C9AF60C4 /* Components.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		01D68D082D922F40A43403A6 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		01D68D082D922F40A43403A6 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		081A2A79B5D2B414788FFEE7 /* GamepadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamepadView.swift; sourceTree = "<group>"; };
+		09E74AFB59F57C1593C8BB36 /* en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = en.json; sourceTree = "<group>"; };
+		12419FD5A576CF260AB0067C /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		19C932D3F1464C58782E0B5D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2D807B5FF20809A2D9BC0151 /* JSONValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONValue.swift; sourceTree = "<group>"; };
 		3376AE2B79308D76E5945941 /* StudioClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioClient.swift; sourceTree = "<group>"; };
+		3FF16856FE28F15F87353A4C /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		41D78E9C19B39FE0550FD573 /* TuneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuneView.swift; sourceTree = "<group>"; };
 		48C883AF8AEB5B777B1EC8B8 /* Duck3DView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Duck3DView.swift; sourceTree = "<group>"; };
 		498A90622F843D51524F7201 /* PlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayView.swift; sourceTree = "<group>"; };
+		4A1D2BB4D04B2ED99F5BBF52 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		5B42CCFD630C3C31B0355A72 /* ServerSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSettingsView.swift; sourceTree = "<group>"; };
-		6638AE9E7D1CC31A5C764BC6 /* MicroDuckStudio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MicroDuckStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6638AE9E7D1CC31A5C764BC6 /* MicroDuckStudio.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MicroDuckStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6BBB9C73D017EA4D96CEC6ED /* ServosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServosView.swift; sourceTree = "<group>"; };
 		6C0896A42911B64AAD9DE0FE /* LogsDiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsDiagnosticsView.swift; sourceTree = "<group>"; };
 		7474CC218B51C2DA73DE94BB /* CalibrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalibrationView.swift; sourceTree = "<group>"; };
@@ -93,6 +100,8 @@
 		0E9C96809A493831BBCD1527 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				9DA10DFC09089DF201CAD33B /* InfoPlist.strings */,
+				09E74AFB59F57C1593C8BB36 /* en.json */,
 				B3BB72CDDB6EC1218F147D77 /* meshes.bin */,
 				EED6586D97B5F9AD0623C547 /* MODEL_NOTICE.md */,
 				7AD3214F497ACA7DA3A26C58 /* model.json */,
@@ -152,6 +161,7 @@
 				A7F4E19E75D2BB685B20AACB /* GamepadManager.swift */,
 				2D807B5FF20809A2D9BC0151 /* JSONValue.swift */,
 				8519DD9014638021220591F2 /* LANScanner.swift */,
+				3FF16856FE28F15F87353A4C /* Localization.swift */,
 				9A203217F15FFB6D70764BE3 /* Models.swift */,
 				3376AE2B79308D76E5945941 /* StudioClient.swift */,
 			);
@@ -222,6 +232,7 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					BD204860BE30956697A33C63 = {
+						DevelopmentTeam = 238E8D8857;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -232,6 +243,7 @@
 			knownRegions = (
 				Base,
 				en,
+				"zh-Hans",
 			);
 			mainGroup = 81C435172F3EF421C802C268;
 			minimizedProjectReferenceProxies = 1;
@@ -251,8 +263,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				39211411581C2581D3925415 /* Assets.xcassets in Resources */,
+				5F260012EBCF64B6E5D33BB7 /* InfoPlist.strings in Resources */,
 				4F3A096BB8C1C1DCA51D03EF /* MODEL_NOTICE.md in Resources */,
 				A067DD0F61EAFE9783AEE29E /* PrivacyInfo.xcprivacy in Resources */,
+				EDBCF05A273F416A6D815CFD /* en.json in Resources */,
 				B2C61CD70F568D531F53CBC6 /* meshes.bin in Resources */,
 				E8D21EF5B55FEAAB0BF923AA /* model.json in Resources */,
 			);
@@ -280,6 +294,7 @@
 				76EB888A8B88CD22E866A01A /* JSONValue.swift in Sources */,
 				5EA8FF380D868DCEB395300E /* LANScanner.swift in Sources */,
 				ECFE2894D5FBD57BD42A5A17 /* LanScanPanel.swift in Sources */,
+				2F58693143733892318A23A7 /* Localization.swift in Sources */,
 				06E8A3D35883E4C15EF52F5F /* LoginView.swift in Sources */,
 				5BD702B8D564C1F9905E3CCA /* LogsDiagnosticsView.swift in Sources */,
 				29E49361A1CDBDC13133FB16 /* MainShell.swift in Sources */,
@@ -303,6 +318,18 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXVariantGroup section */
+		9DA10DFC09089DF201CAD33B /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				4A1D2BB4D04B2ED99F5BBF52 /* en */,
+				12419FD5A576CF260AB0067C /* zh-Hans */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
 /* Begin XCBuildConfiguration section */
 		0AA0F5E33B8213F102FF2F6E /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -317,7 +344,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = cn.microduck.studio;
+				PRODUCT_BUNDLE_IDENTIFIER = com.microduck.studio;
 				PRODUCT_NAME = MicroDuckStudio;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
@@ -340,7 +367,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = cn.microduck.studio;
+				PRODUCT_BUNDLE_IDENTIFIER = com.microduck.studio;
 				PRODUCT_NAME = MicroDuckStudio;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;

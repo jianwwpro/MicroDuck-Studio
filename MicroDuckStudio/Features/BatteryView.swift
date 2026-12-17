@@ -22,8 +22,8 @@ struct BatteryView: View {
     @State private var rawArgs = "{\n  \"op\": \"get\"\n}"
 
     private let defaultPresets: [String: String] = [
-        "2s_liion": "2S 锂电（NP-F550 等）",
-        "bench": "台架电源（不算电量）"
+        "2s_liion": L("2S 锂电（NP-F550 等）"),
+        "bench": L("台架电源（不算电量）")
     ]
     private let defaultSettings: [String: JSONValue] = [
         "preset": .string("2s_liion"), "warn_pct": .number(30), "red_pct": .number(15),
@@ -72,13 +72,13 @@ struct BatteryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Banner(kind: .warn, text: "电池只提醒，不会让鸭子自己停")
+                Banner(kind: .warn, text: L("电池只提醒，不会让鸭子自己停"))
                 currentCard
                 settingsCard
                 calibrationCard
-                RawCommandCard(title: "电池原始指令（battery.op）",
-                               hint: "WebSocket 指令：{op:\"get\"}、{op:\"set\", values:{...}}、{op:\"calibrate\", measured_v:7.62}。设置只存在 Studio 里，不碰鸭子。",
-                               buttonTitle: "发送 battery.op", text: $rawArgs) { json in
+                RawCommandCard(title: L("电池原始指令（battery.op）"),
+                               hint: L("WebSocket 指令：{op:\"get\"}、{op:\"set\", values:{...}}、{op:\"calibrate\", measured_v:7.62}。设置只存在 Studio 里，不碰鸭子。"),
+                               buttonTitle: L("发送 battery.op"), text: $rawArgs) { json in
                     let r = await client.cmd("battery.op", json.objectValue ?? [:], timeout: 10)
                     if r.ok, let obj = r.data?.objectValue {
                         await MainActor.run {
@@ -88,7 +88,7 @@ struct BatteryView: View {
                     }
                     return r
                 }
-                RawJSONDisclosure(title: "电池设置原始数据", value: data.map { .object($0) })
+                RawJSONDisclosure(title: L("电池设置原始数据"), value: data.map { .object($0) })
             }
             .padding(16)
         }
@@ -108,17 +108,17 @@ struct BatteryView: View {
         let pct = b.int("pct") ?? b.num("pct").map { Int($0.rounded()) }
         let volts = b.num("volts")
         var headline: String {
-            if b.isEmpty { return "等待主程序上报电量…" }
+            if b.isEmpty { return L("等待主程序上报电量…") }
             switch mode {
-            case "no_data": return "现在读不到舵机电压"
+            case "no_data": return L("现在读不到舵机电压")
             case "estimating":
-                let left = b.int("estimating_left_s").map { "，约 \($0) 秒后出数" } ?? ""
-                return "估算中\(left)"
+                let left = b.int("estimating_left_s").map { L("，约 %@ 秒后出数", String(describing: $0)) } ?? ""
+                return L("估算中%@", String(describing: left))
             case "bench":
-                return volts.map { String(format: "%.2f V（台架电源）", $0) } ?? "台架电源"
+                return volts.map { String(format: L("%.2f V（台架电源）"), $0) } ?? L("台架电源")
             case "calm", "load_rough":
                 var parts: [String] = []
-                if let pct { parts.append("电量约 \(pct)%") }
+                if let pct { parts.append(L("电量约 %@%", String(describing: pct))) }
                 if let volts { parts.append(String(format: "%.2f V", volts)) }
                 return parts.isEmpty ? "—" : parts.joined(separator: " · ")
             default:
@@ -130,22 +130,22 @@ struct BatteryView: View {
             if b.flag("warn") { return .orange }
             return .green
         }()
-        return StudioCard("当前电量", systemImage: "battery.75percent", trailing: AnyView(
-            Pill(text: b.isEmpty ? "无数据" : (mode == "bench" ? "台架" : (pct.map { "\($0)%" } ?? "—")), color: color)
+        return StudioCard(L("当前电量"), systemImage: "battery.75percent", trailing: AnyView(
+            Pill(text: b.isEmpty ? L("无数据") : (mode == "bench" ? L("台架") : (pct.map { "\($0)%" } ?? "—")), color: color)
         )) {
             Text(headline).font(.title3.weight(.semibold)).foregroundStyle(.primary)
             if b.flag("low_volt") {
-                Banner(kind: .error, text: "供电电压已低于负载电压线")
+                Banner(kind: .error, text: L("供电电压已低于负载电压线"))
             }
-            if b.flag("warn") { Banner(kind: .warn, text: "电量已到提醒线") }
-            if b.flag("red") { Banner(kind: .error, text: "电量已到红线") }
+            if b.flag("warn") { Banner(kind: .warn, text: L("电量已到提醒线")) }
+            if b.flag("red") { Banner(kind: .error, text: L("电量已到红线")) }
             if let spread = b["spread"]?.objectValue, !spread.isEmpty {
-                JSONFieldsView(object: spread, title: "15 颗舵机电压分布")
+                JSONFieldsView(object: spread, title: L("15 颗舵机电压分布"))
             }
             if b.isEmpty {
-                Text("暂无电量数据").foregroundStyle(.secondary)
+                Text(L("暂无电量数据")).foregroundStyle(.secondary)
             } else {
-                RawJSONDisclosure(title: "state.battery 原始数据", value: .object(b))
+                RawJSONDisclosure(title: L("state.battery 原始数据"), value: .object(b))
             }
         }
     }
@@ -153,19 +153,19 @@ struct BatteryView: View {
     // MARK: - 设置
 
     private var settingsCard: some View {
-        StudioCard("电量提醒设置", systemImage: "slider.horizontal.3", trailing: AnyView(
+        StudioCard(L("电量提醒设置"), systemImage: "slider.horizontal.3", trailing: AnyView(
             Button { Task { await load() } } label: { Image(systemName: "arrow.clockwise") }
                 .disabled(loading || busyKey != nil)
         )) {
-            if loading && data == nil { CenteredProgress(text: "正在读取电池设置…") }
+            if loading && data == nil { CenteredProgress(text: L("正在读取电池设置…")) }
             if let loadError { InlineMessage(text: loadError) }
             if let message { Banner(kind: messageOK ? .ok : .error, text: message) }
             if data == nil && !loading {
-                Text("等待电池设置…").foregroundStyle(.secondary)
+                Text(L("等待电池设置…")).foregroundStyle(.secondary)
             } else {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("电池型号").font(.caption.weight(.medium)).foregroundStyle(.secondary)
-                    Picker("电池型号", selection: $preset) {
+                    Text(L("电池型号")).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                    Picker(L("电池型号"), selection: $preset) {
                         ForEach(presets.keys.sorted(), id: \.self) { key in
                             Text(presets[key] ?? key).tag(key)
                         }
@@ -174,24 +174,24 @@ struct BatteryView: View {
                     .disabled(busyKey != nil)
                 }
                 if !bench {
-                    numberField(title: "提醒线（黄）", text: $warnPct, unit: "%", range: ranges["warn_pct"] ?? [15, 60],
-                                note: "默认 \(defaults.int("warn_pct") ?? 30)%，范围 15–60%。")
-                    numberField(title: "红线", text: $redPct, unit: "%", range: ranges["red_pct"] ?? [5, 40],
-                                note: "默认 \(defaults.int("red_pct") ?? 15)%，至少比提醒线低 5%。")
+                    numberField(title: L("提醒线（黄）"), text: $warnPct, unit: "%", range: ranges["warn_pct"] ?? [15, 60],
+                                note: L("默认 %@%，范围 15–60%。", String(describing: defaults.int("warn_pct") ?? 30)))
+                    numberField(title: L("红线"), text: $redPct, unit: "%", range: ranges["red_pct"] ?? [5, 40],
+                                note: L("默认 %@%，至少比提醒线低 5%。", String(describing: defaults.int("red_pct") ?? 15)))
                 }
-                numberField(title: "负载电压线", text: $loadFloor, unit: "V", range: ranges["load_floor_v"] ?? [6.6, 7.4],
-                            note: "默认 \(Format.number(defaults.num("load_floor_v") ?? 6.9, digits: 2)) V；连续 30 秒低于它出最醒目提醒。")
-                numberField(title: "读数校准", text: $calOffset, unit: "V", range: ranges["cal_offset_v"] ?? [-0.5, 0.5],
-                            note: "电池端实测电压 − 舵机读数，默认 0，范围 -0.5–0.5 V。")
+                numberField(title: L("负载电压线"), text: $loadFloor, unit: "V", range: ranges["load_floor_v"] ?? [6.6, 7.4],
+                            note: L("默认 %@ V；连续 30 秒低于它出最醒目提醒。", String(describing: Format.number(defaults.num("load_floor_v") ?? 6.9, digits: 2))))
+                numberField(title: L("读数校准"), text: $calOffset, unit: "V", range: ranges["cal_offset_v"] ?? [-0.5, 0.5],
+                            note: L("电池端实测电压 − 舵机读数，默认 0，范围 -0.5–0.5 V。"))
                 if let error = validationError {
                     InlineMessage(text: error, isError: true)
                 }
                 HStack(spacing: 8) {
-                    ActionButton(title: "保存设置", systemImage: "square.and.arrow.down.fill", tint: .blue,
+                    ActionButton(title: L("保存设置"), systemImage: "square.and.arrow.down.fill", tint: .blue,
                                  prominent: true, busy: busyKey == "save", disabled: busyKey != nil || !settingsDirty || validationError != nil) {
                         Task { await save() }
                     }
-                    ActionButton(title: "填入默认值", systemImage: "arrow.counterclockwise", tint: .orange,
+                    ActionButton(title: L("填入默认值"), systemImage: "arrow.counterclockwise", tint: .orange,
                                  busy: busyKey == "reset", disabled: busyKey != nil || data == nil) {
                         Task { await resetDefaults() }
                     }
@@ -205,7 +205,7 @@ struct BatteryView: View {
             HStack(spacing: 8) {
                 Text(title).font(.subheadline)
                 Spacer()
-                TextField("值", text: text)
+                TextField(L("值"), text: text)
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
                     .font(.system(.subheadline, design: .monospaced))
@@ -221,28 +221,28 @@ struct BatteryView: View {
 
     private var validationError: String? {
         guard let warn = Int(warnPct.trimmingCharacters(in: .whitespaces)), let red = Int(redPct.trimmingCharacters(in: .whitespaces)) else {
-            return "提醒线和红线要填整数。"
+            return L("提醒线和红线要填整数。")
         }
         guard let floor = Double(loadFloor.trimmingCharacters(in: .whitespaces)),
               let offset = Double(calOffset.trimmingCharacters(in: .whitespaces)) else {
-            return "负载电压线和读数校准要填数字。"
+            return L("负载电压线和读数校准要填数字。")
         }
         if !bench {
-            if !(15...60).contains(warn) { return "提醒线要在 15–60% 之间。" }
-            if !(5...40).contains(red) { return "红线要在 5–40% 之间。" }
-            if red > warn - 5 { return "红线（\(red)%）要比提醒线（\(warn)%）至少低 5%。" }
+            if !(15...60).contains(warn) { return L("提醒线要在 15–60% 之间。") }
+            if !(5...40).contains(red) { return L("红线要在 5–40% 之间。") }
+            if red > warn - 5 { return L("红线（%@%）要比提醒线（%@%）至少低 5%。", String(describing: red), String(describing: warn)) }
         }
-        if !(6.6...7.4).contains(floor) { return "负载电压线要在 6.6–7.4 V 之间。" }
-        if !(-0.5...0.5).contains(offset) { return "读数校准要在 -0.5–0.5 V 之间。" }
+        if !(6.6...7.4).contains(floor) { return L("负载电压线要在 6.6–7.4 V 之间。") }
+        if !(-0.5...0.5).contains(offset) { return L("读数校准要在 -0.5–0.5 V 之间。") }
         return nil
     }
 
     // MARK: - 校准
 
     private var calibrationCard: some View {
-        StudioCard("我量了电池电压", systemImage: "ruler.fill") {
+        StudioCard(L("我量了电池电压"), systemImage: "ruler.fill") {
             HStack(spacing: 8) {
-                TextField("例如 7.62", text: $meter)
+                TextField(L("例如 7.62"), text: $meter)
                     .keyboardType(.decimalPad)
                     .font(.system(.subheadline, design: .monospaced))
                     .padding(.horizontal, 12)
@@ -250,7 +250,7 @@ struct BatteryView: View {
                     .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .disabled(busyKey != nil)
                 Text("V").font(.caption).foregroundStyle(.secondary)
-                ActionButton(title: "算一下", systemImage: "function", tint: .blue,
+                ActionButton(title: L("算一下"), systemImage: "function", tint: .blue,
                              busy: busyKey == "calibrate", disabled: busyKey != nil || paramMeter == nil) {
                     Task { await calibrate() }
                 }
@@ -260,15 +260,15 @@ struct BatteryView: View {
             if let cal = calibration {
                 let ok = cal.flag("ok")
                 let offset = cal.num("offset")
-                let reason = cal.text("reason") ?? (ok ? "计算完成" : "无法校准")
+                let reason = cal.text("reason") ?? (ok ? L("计算完成") : L("无法校准"))
                 let confirm = cal.flag("confirm")
                 if ok, let offset {
                     Banner(kind: confirm ? .warn : .info, text: reason,
-                           detail: "建议校准值：\(String(format: "%+.2f", offset)) V" + (confirm ? "。差值较大，请确认是在 HAT 电池输入端测量的。" : ""))
+                           detail: L("建议校准值：%@ V", String(describing: String(format: "%+.2f", offset))) + (confirm ? L("。差值较大，请确认是在 HAT 电池输入端测量的。") : ""))
                     if let servoV = cal.num("servo_v") {
-                        InfoRow(label: "舵机读数", value: String(format: "%.3f V", servoV), systemImage: "bolt")
+                        InfoRow(label: L("舵机读数"), value: String(format: "%.3f V", servoV), systemImage: "bolt")
                     }
-                    ActionButton(title: "\(confirm ? "确认并使用" : "使用")这个校准（\(String(format: "%+.2f", offset)) V）",
+                    ActionButton(title: L("%@这个校准（%@ V）", String(describing: confirm ? L("确认并使用") : L("使用")), String(describing: String(format: "%+.2f", offset))),
                                  systemImage: "checkmark.circle.fill", tint: .green, prominent: true,
                                  busy: busyKey == "apply-cal", disabled: busyKey != nil) {
                         Task { await saveCalibration(offset: offset) }
@@ -324,13 +324,13 @@ struct BatteryView: View {
             "load_floor_v": .number(floor),
             "cal_offset_v": .number(offset)
         ]
-        await sendSet(values, success: "电池设置已保存，马上生效")
+        await sendSet(values, success: L("电池设置已保存，马上生效"))
     }
 
     private func saveCalibration(offset: Double) async {
         guard busyKey == nil else { return }
         busyKey = "apply-cal"
-        Task { await sendSet(["cal_offset_v": .number(offset)], success: "已应用读数校准") }
+        Task { await sendSet(["cal_offset_v": .number(offset)], success: L("已应用读数校准")) }
     }
 
     private func resetDefaults() async {
@@ -351,10 +351,10 @@ struct BatteryView: View {
             data = obj
             applySettings(obj)
             messageOK = true
-            message = "已恢复默认电池设置"
+            message = L("已恢复默认电池设置")
         } else {
             messageOK = false
-            message = "恢复默认没成：\(r.message)"
+            message = L("恢复默认没成：%@", String(describing: r.message))
         }
     }
 
@@ -374,7 +374,7 @@ struct BatteryView: View {
             client.notify(success)
         } else {
             messageOK = false
-            message = "没存成：\(r.message)"
+            message = L("没存成：%@", String(describing: r.message))
         }
     }
 
@@ -390,7 +390,7 @@ struct BatteryView: View {
             if let obj = r.data?.objectValue {
                 calibration = obj
             } else {
-                calibrateErrorFallback("后端没有返回校准结果")
+                calibrateErrorFallback(L("后端没有返回校准结果"))
             }
         } else {
             calibrateErrorFallback(r.message)

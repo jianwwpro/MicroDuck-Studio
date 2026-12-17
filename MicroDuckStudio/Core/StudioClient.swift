@@ -11,12 +11,12 @@ enum StudioConnection: Equatable {
 
     var label: String {
         switch self {
-        case .idle: return "未连接"
-        case .checking: return "检查会话…"
-        case .connecting: return "正在连接鸭子…"
-        case .open: return "已连接"
-        case .closed: return "连接断开"
-        case .auth: return "需要登录"
+        case .idle: return L("未连接")
+        case .checking: return L("检查会话…")
+        case .connecting: return L("正在连接鸭子…")
+        case .open: return L("已连接")
+        case .closed: return L("连接断开")
+        case .auth: return L("需要登录")
         }
     }
 
@@ -155,7 +155,7 @@ final class StudioClient: ObservableObject {
         guard !bootstrapped else { return }
         if baseURL == nil {
             connection = .closed
-            lastError = "服务器地址不正确"
+            lastError = L("服务器地址不正确")
             bootstrapped = true
             return
         }
@@ -172,11 +172,11 @@ final class StudioClient: ObservableObject {
         demoMode = true
         session = StudioSession(
             csrf: "demo",
-            duck: .object(["label": .string("演示鸭"), "hostname": .string("demo-duck")]),
-            version: "演示模式"
+            duck: .object(["label": .string(L("演示鸭")), "hostname": .string("demo-duck")]),
+            version: L("演示模式")
         )
         hasPassword = true
-        serverVersion = "演示模式"
+        serverVersion = L("演示模式")
         connection = .open
         lastError = nil
         state = StudioState(raw: DemoData.stateRaw())
@@ -188,7 +188,7 @@ final class StudioClient: ObservableObject {
         commitProgress = nil
         lastStateAt = Date()
         bootstrapped = true
-        notify("已进入演示模式：所有数据为本地样例，不会连接或控制真实机器人")
+        notify(L("已进入演示模式：所有数据为本地样例，不会连接或控制真实机器人"))
     }
 
     /// 退出演示模式，回到登录 / 连接页。
@@ -232,7 +232,7 @@ final class StudioClient: ObservableObject {
         saveServer()
         guard baseURL != nil else {
             connection = .closed
-            lastError = "服务器地址不正确，例如 http://10.42.0.1:8000"
+            lastError = L("服务器地址不正确，例如 http://10.42.0.1:8000")
             return
         }
         cancelSocket()
@@ -265,7 +265,7 @@ final class StudioClient: ObservableObject {
             return false
         }
         session = nil
-        lastError = resp.transportError ?? resp.error ?? "Studio 没有响应"
+        lastError = resp.transportError ?? resp.error ?? L("Studio 没有响应")
         connection = .closed
         return false
     }
@@ -276,12 +276,12 @@ final class StudioClient: ObservableObject {
         if resp.ok {
             let ok = await refreshSession()
             if ok { connectWebSocket(); return nil }
-            return lastError ?? "登录成功但读取会话失败"
+            return lastError ?? L("登录成功但读取会话失败")
         }
         if let wait = resp.json["wait"]?.doubleValue, wait > 0 {
-            return "\(resp.json["error"]?.stringValue ?? "登录失败")（\(Int(wait)) 秒后再试）"
+            return L("%@（%@ 秒后再试）", String(describing: resp.json["error"]?.stringValue ?? L("登录失败")), String(describing: Int(wait)))
         }
-        return resp.json["error"]?.stringValue ?? resp.transportError ?? "登录失败"
+        return resp.json["error"]?.stringValue ?? resp.transportError ?? L("登录失败")
     }
 
     func logout() async {
@@ -300,12 +300,12 @@ final class StudioClient: ObservableObject {
     }
 
     func setPassword(action: String, password: String?, confirm: String?) async -> String? {
-        if demoMode { return "演示模式不支持修改网页登录密码" }
+        if demoMode { return L("演示模式不支持修改网页登录密码") }
         var body: [String: JSONValue] = ["action": .string(action)]
         if let password { body["password"] = .string(password) }
         if let confirm { body["confirm"] = .string(confirm) }
         let resp = await post("/api/password", body: .object(body), timeout: 20)
-        if !resp.ok { return resp.error ?? "修改密码失败" }
+        if !resp.ok { return resp.error ?? L("修改密码失败") }
         if let hp = resp.json["has_password"]?.boolValue { hasPassword = hp }
         if action == "clear" || !resp.ok {
             cancelSocket()
@@ -322,9 +322,9 @@ final class StudioClient: ObservableObject {
     private func friendlyError(_ error: Error) -> String {
         if let e = error as? URLError {
             switch e.code {
-            case .timedOut: return "请求超时"
+            case .timedOut: return L("请求超时")
             case .cannotConnectToHost, .cannotFindHost, .networkConnectionLost, .notConnectedToInternet, .dnsLookupFailed:
-                return "连不上 Studio（\(e.localizedDescription)）"
+                return L("连不上 Studio（%@）", String(describing: e.localizedDescription))
             default: return e.localizedDescription
             }
         }
@@ -338,7 +338,7 @@ final class StudioClient: ObservableObject {
             return method == "GET" ? demoGet(path) : demoPost(path, body)
         }
         guard let url = makeURL(path), baseURL != nil else {
-            return APIResponse(status: 0, json: .null, transportError: "服务器地址不正确")
+            return APIResponse(status: 0, json: .null, transportError: L("服务器地址不正确"))
         }
         var req = URLRequest(url: url)
         req.httpMethod = method
@@ -381,15 +381,15 @@ final class StudioClient: ObservableObject {
 
     /// 原始文件上传（模型包 / 动作 ONNX）。服务端 `/api/models/import` 直接读请求体，不是 multipart。
     func upload(path: String, queryItems: [URLQueryItem], data: Data, timeout: TimeInterval = 240) async -> APIResponse {
-        if demoMode { return demoError("演示模式不支持上传文件") }
+        if demoMode { return demoError(L("演示模式不支持上传文件")) }
         guard let base = baseURL, var comps = URLComponents(url: base, resolvingAgainstBaseURL: false) else {
-            return APIResponse(status: 0, json: .null, transportError: "服务器地址不正确")
+            return APIResponse(status: 0, json: .null, transportError: L("服务器地址不正确"))
         }
         let parts = path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
         comps.path = String(parts[0])
         comps.queryItems = queryItems
         guard let url = comps.url else {
-            return APIResponse(status: 0, json: .null, transportError: "请求地址不正确")
+            return APIResponse(status: 0, json: .null, transportError: L("请求地址不正确"))
         }
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
@@ -415,22 +415,22 @@ final class StudioClient: ObservableObject {
     /// 成功后递增 `modelRevision`，Duck3DView 会优先加载缓存；失败返回人话错误。
     @MainActor
     func syncModelFromStudio() async -> String? {
-        if demoMode { return "演示模式不支持从 Studio 同步模型；请先退出演示模式并连接真实 Studio" }
+        if demoMode { return L("演示模式不支持从 Studio 同步模型；请先退出演示模式并连接真实 Studio") }
         let manifestResp = await download("/model/model.json", timeout: 20)
-        if let err = manifestResp.error { return "读取 /model/model.json 失败：\(err)" }
-        guard let manifestData = manifestResp.data, !manifestData.isEmpty else { return "Studio 返回的 model.json 为空" }
+        if let err = manifestResp.error { return L("读取 /model/model.json 失败：%@", String(describing: err)) }
+        guard let manifestData = manifestResp.data, !manifestData.isEmpty else { return L("Studio 返回的 model.json 为空") }
         guard let parsed = JSONValue.parse(manifestData).objectValue,
               let bodies = parsed["bodies"]?.arrayValue, !bodies.isEmpty,
               let meshes = parsed["meshes"]?.objectValue, !meshes.isEmpty else {
-            return "Studio 返回的 model.json 不是有效的模型清单"
+            return L("Studio 返回的 model.json 不是有效的模型清单")
         }
         let binResp = await download("/model/meshes.bin", timeout: 90)
-        if let err = binResp.error { return "读取 /model/meshes.bin 失败：\(err)" }
-        guard let binData = binResp.data, binData.count > 1024 else { return "Studio 返回的 meshes.bin 为空或过小" }
+        if let err = binResp.error { return L("读取 /model/meshes.bin 失败：%@", String(describing: err)) }
+        guard let binData = binResp.data, binData.count > 1024 else { return L("Studio 返回的 meshes.bin 为空或过小") }
         do {
             try DuckModelStore.save(manifest: manifestData, bin: binData)
         } catch {
-            return "写入本地模型缓存失败：\(error.localizedDescription)"
+            return L("写入本地模型缓存失败：%@", String(describing: error.localizedDescription))
         }
         modelRevision += 1
         return nil
@@ -444,8 +444,8 @@ final class StudioClient: ObservableObject {
 
     /// 下载诊断包 / 档案（二进制），返回 (数据, 服务器建议文件名)。
     func download(_ path: String, timeout: TimeInterval = 60) async -> (data: Data?, filename: String?, error: String?) {
-        if demoMode { return (nil, nil, "演示模式不支持下载或导出") }
-        guard let url = makeURL(path), baseURL != nil else { return (nil, nil, "服务器地址不正确") }
+        if demoMode { return (nil, nil, L("演示模式不支持下载或导出")) }
+        guard let url = makeURL(path), baseURL != nil else { return (nil, nil, L("服务器地址不正确")) }
         var req = URLRequest(url: url)
         req.httpMethod = "GET"
         req.timeoutInterval = timeout
@@ -455,9 +455,9 @@ final class StudioClient: ObservableObject {
             let (data, response) = try await urlSession.data(for: req)
             let http = response as? HTTPURLResponse
             let status = http?.statusCode ?? 0
-            if status == 401 { handleAuthExpired(); return (nil, nil, "登录已过期") }
+            if status == 401 { handleAuthExpired(); return (nil, nil, L("登录已过期")) }
             guard (200..<300).contains(status) else {
-                return (nil, nil, "下载失败（HTTP \(status)）")
+                return (nil, nil, L("下载失败（HTTP %@）", String(describing: status)))
             }
             var filename: String?
             if let cd = http?.value(forHTTPHeaderField: "Content-Disposition") {
@@ -486,7 +486,7 @@ final class StudioClient: ObservableObject {
         reconnectTask?.cancel(); reconnectTask = nil
         wsTask?.cancel(with: .goingAway, reason: nil)
         wsTask = nil
-        failAllPending("连接已关闭")
+        failAllPending(L("连接已关闭"))
     }
 
     private func enterAuth() {
@@ -495,7 +495,7 @@ final class StudioClient: ObservableObject {
         reconnectTask?.cancel(); reconnectTask = nil
         wsTask?.cancel(with: .goingAway, reason: nil)
         wsTask = nil
-        failAllPending("登录已过期，请重新登录")
+        failAllPending(L("登录已过期，请重新登录"))
         session = nil
         connection = .auth
     }
@@ -520,7 +520,7 @@ final class StudioClient: ObservableObject {
         let old = wsTask
         wsTask = nil
         old?.cancel(with: .goingAway, reason: nil)
-        failAllPending("正在重新连接 Studio")
+        failAllPending(L("正在重新连接 Studio"))
 
         var req = URLRequest(url: wsURL)
         req.timeoutInterval = 15
@@ -570,7 +570,7 @@ final class StudioClient: ObservableObject {
         guard generation == wsGeneration else { return }
         heartbeatTask?.cancel(); heartbeatTask = nil
         wsTask = nil
-        failAllPending("和 Studio 的连接断了")
+        failAllPending(L("和 Studio 的连接断了"))
         if closeCode == 4401 {
             enterAuth()
             return
@@ -764,7 +764,7 @@ final class StudioClient: ObservableObject {
     func cmd(_ name: String, _ args: [String: JSONValue] = [:], timeout: TimeInterval = 15) async -> CommandResult {
         if demoMode { return demoCommand(name, args) }
         guard let task = wsTask, connection == .open else {
-            return .failure(connection == .auth ? "请先登录 Studio" : "还没连上 Studio")
+            return .failure(connection == .auth ? L("请先登录 Studio") : L("还没连上 Studio"))
         }
         commandSeq += 1
         let id = "ios-\(commandSeq)-\(Int(Date().timeIntervalSince1970))"
@@ -784,7 +784,7 @@ final class StudioClient: ObservableObject {
             task.send(.string(text)) { [weak self] error in
                 guard let error else { return }
                 Task { @MainActor in
-                    self?.failPending(id, message: self?.friendlyError(error) ?? "发送失败")
+                    self?.failPending(id, message: self?.friendlyError(error) ?? L("发送失败"))
                 }
             }
         }
@@ -793,7 +793,7 @@ final class StudioClient: ObservableObject {
     private func timeoutPending(_ id: String, name: String, timeout: TimeInterval) {
         guard let item = pending.removeValue(forKey: id) else { return }
         item.timeoutTask?.cancel()
-        item.continuation.resume(returning: .failure("鸭子没回话（\(name) 超时 \(Int(timeout)) 秒）"))
+        item.continuation.resume(returning: .failure(L("鸭子没回话（%@ 超时 %@ 秒）", String(describing: name), String(describing: Int(timeout)))))
     }
 
     private func failPending(_ id: String, message: String) {
@@ -872,7 +872,7 @@ final class StudioClient: ObservableObject {
         case "/api/camera": return demoData(DemoData.cameraView())
         case "/api/tof": return demoData(DemoData.tofView())
         case "/api/updates": return demoOK(DemoData.updatesView())
-        case "/api/ai": return demoError("演示模式不包含 AI 功能")
+        case "/api/ai": return demoError(L("演示模式不包含 AI 功能"))
         case "/api/microphone": return demoData(DemoData.microphoneView())
         case "/api/microphone-test": return demoData(DemoData.microphoneTestView())
         case "/api/voice-bluetooth": return demoData(DemoData.voiceBluetoothView())
@@ -888,7 +888,7 @@ final class StudioClient: ObservableObject {
         case "/api/pad-keys": return demoData(DemoData.padKeysView())
         case "/api/models/op": return demoData(DemoData.modelsView())
         case "/api/more-motions": return demoData(DemoData.moreMotions())
-        case "/api/sensors/power": return demoOK(["note": .string("演示模式：已模拟传感器电源开关")])
+        case "/api/sensors/power": return demoOK(["note": .string(L("演示模式：已模拟传感器电源开关"))])
         case "/api/microphone": return demoData(DemoData.microphoneView())
         case "/api/microphone-test":
             let action = obj?.text("action") ?? ""
@@ -899,12 +899,12 @@ final class StudioClient: ObservableObject {
             if (obj?.text("action") ?? "status") == "status" {
                 return demoOK(["ssh": .object(DemoData.sshView())])
             }
-            return demoError("演示模式不会修改 SSH 设置")
+            return demoError(L("演示模式不会修改 SSH 设置"))
         case "/api/updates":
             if (obj?.text("op") ?? "") == "check" { return demoOK(DemoData.updatesView()) }
-            return demoError("演示模式不会执行真实更新或下载")
-        case "/api/ai": return demoError("演示模式不包含 AI 功能")
-        case "/api/password": return demoError("演示模式不支持修改网页登录密码")
+            return demoError(L("演示模式不会执行真实更新或下载"))
+        case "/api/ai": return demoError(L("演示模式不包含 AI 功能"))
+        case "/api/password": return demoError(L("演示模式不支持修改网页登录密码"))
         default: return demoOK([:])
         }
     }
@@ -927,7 +927,7 @@ final class StudioClient: ObservableObject {
             raw["posture"] = .string(posture)
             raw["joints"] = .array(joints.map { .number($0) })
             if posture != "limp" {
-                raw["estop"] = .object(["state": .string("confirmed"), "why": .string("演示模式")])
+                raw["estop"] = .object(["state": .string("confirmed"), "why": .string(L("演示模式"))])
             }
         }
         return demoOKResult(reason)
@@ -936,27 +936,27 @@ final class StudioClient: ObservableObject {
     private func demoPadOp(_ op: String, _ args: [String: JSONValue]) -> CommandResult {
         switch op {
         case "stand":
-            return demoPosture("holding", joints: DemoData.standJoints, reason: "演示模式：已模拟站起")
+            return demoPosture("holding", joints: DemoData.standJoints, reason: L("演示模式：已模拟站起"))
         case "sit":
-            return demoPosture("sitting", joints: DemoData.sitJoints, reason: "演示模式：已模拟坐下")
+            return demoPosture("sitting", joints: DemoData.sitJoints, reason: L("演示模式：已模拟坐下"))
         case "stop", "walk_stop":
-            return demoPosture("holding", joints: DemoData.standJoints, reason: "演示模式：已模拟停止运动")
+            return demoPosture("holding", joints: DemoData.standJoints, reason: L("演示模式：已模拟停止运动"))
         case "walk":
-            return demoPosture("walking", joints: DemoData.standJoints, reason: "演示模式：已模拟开始走")
+            return demoPosture("walking", joints: DemoData.standJoints, reason: L("演示模式：已模拟开始走"))
         case "autonomous":
             let on = args["on"]?.boolValue ?? false
             updateDemoState { raw in raw["autonomous"] = .bool(on) }
-            return demoOKResult("演示模式：已模拟自主\(on ? "开启" : "关闭")")
+            return demoOKResult(L("演示模式：已模拟自主%@", String(describing: on ? L("开启") : L("关闭"))))
         case "skill":
-            return demoOKResult("演示模式：已模拟执行技能「\(args.text("name") ?? "skill")」")
+            return demoOKResult(L("演示模式：已模拟执行技能「%@」", String(describing: args.text("name") ?? "skill")))
         case "sound":
-            return demoOKResult("演示模式：已模拟播放声音「\(args.text("tag") ?? "sound")」")
+            return demoOKResult(L("演示模式：已模拟播放声音「%@」", String(describing: args.text("tag") ?? "sound")))
         case "drive":
-            return demoOKResult("演示模式：遥控输入已模拟（不会驱动真实舵机）")
+            return demoOKResult(L("演示模式：遥控输入已模拟（不会驱动真实舵机）"))
         case "sticks":
-            return demoOKResult("演示模式：已模拟摇杆输入")
+            return demoOKResult(L("演示模式：已模拟摇杆输入"))
         default:
-            return demoOKResult("演示模式：已模拟 pad.op \(op.isEmpty ? "(无 op)" : op)")
+            return demoOKResult(L("演示模式：已模拟 pad.op %@", String(describing: op.isEmpty ? L("(无 op)") : op)))
         }
     }
 
@@ -966,24 +966,24 @@ final class StudioClient: ObservableObject {
         case "relax":
             updateDemoState { raw in
                 raw["posture"] = .string("limp")
-                raw["estop"] = .object(["state": .string("confirmed"), "why": .string("演示模式：已模拟卸力")])
+                raw["estop"] = .object(["state": .string("confirmed"), "why": .string(L("演示模式：已模拟卸力"))])
                 raw["joints"] = .array(DemoData.limpJoints.map { .number($0) })
             }
             servo = ServoSnapshot(raw: DemoData.servoSnapshot(torqueOn: false))
-            return demoOKResult("演示模式：已模拟全部卸力，未连接真实机器人")
+            return demoOKResult(L("演示模式：已模拟全部卸力，未连接真实机器人"))
         case "autonomous":
             let on = args["on"]?.boolValue ?? false
             updateDemoState { raw in raw["autonomous"] = .bool(on) }
-            return demoOKResult("演示模式：已模拟自主\(on ? "开启" : "关闭")")
+            return demoOKResult(L("演示模式：已模拟自主%@", String(describing: on ? L("开启") : L("关闭"))))
         case "pad.op":
             return demoPadOp(op, args)
         case "servo.open":
             servo = ServoSnapshot(raw: DemoData.servoSnapshot())
-            return demoOKResult("演示模式：已模拟打开舵机总线")
+            return demoOKResult(L("演示模式：已模拟打开舵机总线"))
         case "servo.close":
-            return demoOKResult("演示模式：已模拟关闭/交还舵机总线")
+            return demoOKResult(L("演示模式：已模拟关闭/交还舵机总线"))
         case "servo.ports":
-            return demoOKResult("演示模式", data: [
+            return demoOKResult(L("演示模式"), data: [
                 "ports": .array([.string("/dev/ttyS2")]), "port": .string("/dev/ttyS2"),
                 "sim": .bool(true), "state": .string("open")
             ])
@@ -991,67 +991,67 @@ final class StudioClient: ObservableObject {
             return demoCommandResult("servo.op", op, args)
         case "tune.op":
             if op == "body" {
-                return demoOKResult("演示模式：已读取样例重量", data: [
+                return demoOKResult(L("演示模式：已读取样例重量"), data: [
                     "total_g": .number(744), "trunk_g": .number(264), "head_g": .number(120),
                     "leg_left_g": .number(180), "leg_right_g": .number(180),
-                    "foot": .string("PLA（演示）"), "note": .string("演示模式样例"), "at": .string("演示样例")
+                    "foot": .string(L("PLA（演示）")), "note": .string(L("演示模式样例")), "at": .string(L("演示样例"))
                 ])
             }
             if op == "save_body" {
-                return demoOKResult("演示模式：已模拟保存重量到 Studio", data: ["at": .string("刚刚（演示模式）")])
+                return demoOKResult(L("演示模式：已模拟保存重量到 Studio"), data: ["at": .string(L("刚刚（演示模式）"))])
             }
-            return demoOKResult("演示模式：tune.op \(op) 已模拟")
+            return demoOKResult(L("演示模式：tune.op %@ 已模拟", String(describing: op)))
         case "battery.op":
-            if op == "get" { return demoOKResult("演示模式：电池设置为样例数据", data: DemoData.batteryView()) }
-            if op == "set" { return demoOKResult("演示模式：已模拟保存电池设置", data: DemoData.batteryView()) }
+            if op == "get" { return demoOKResult(L("演示模式：电池设置为样例数据"), data: DemoData.batteryView()) }
+            if op == "set" { return demoOKResult(L("演示模式：已模拟保存电池设置"), data: DemoData.batteryView()) }
             if op == "calibrate" {
-                return demoOKResult("演示模式：已模拟读数校准", data: [
+                return demoOKResult(L("演示模式：已模拟读数校准"), data: [
                     "ok": .bool(true), "offset": .number(0.02), "servo_v": .number(7.95),
-                    "confirm": .string("演示模式：仅模拟校准，不会写入真实设置")
+                    "confirm": .string(L("演示模式：仅模拟校准，不会写入真实设置"))
                 ])
             }
-            return demoOKResult("演示模式：battery.op 已模拟", data: DemoData.batteryView())
+            return demoOKResult(L("演示模式：battery.op 已模拟"), data: DemoData.batteryView())
         case "net.op":
-            if op == "scan" { return demoOKResult("演示模式：已模拟扫描 WiFi", data: DemoData.networkScan()) }
-            return demoOKResult("演示模式：已模拟配网操作「\(op)」，不会切换真实网络")
+            if op == "scan" { return demoOKResult(L("演示模式：已模拟扫描 WiFi"), data: DemoData.networkScan()) }
+            return demoOKResult(L("演示模式：已模拟配网操作「%@」，不会切换真实网络", String(describing: op)))
         case "calib.op":
             if op == "preview" {
-                return demoOKResult("演示模式：标定预览为样例数据", data: [
-                    "summary": .string("演示模式：不会写入主程序"),
+                return demoOKResult(L("演示模式：标定预览为样例数据"), data: [
+                    "summary": .string(L("演示模式：不会写入主程序")),
                     "items": .array([
-                        .object(["label": .string("舵机零位"), "ok": .bool(true), "text": .string("演示样例")]),
-                        .object(["label": .string("IMU 方向"), "ok": .bool(true), "text": .string("演示样例")])
+                        .object(["label": .string(L("舵机零位")), "ok": .bool(true), "text": .string(L("演示样例"))]),
+                        .object(["label": .string(L("IMU 方向")), "ok": .bool(true), "text": .string(L("演示样例"))])
                     ])
                 ])
             }
             if op == "commit" {
-                commitProgress = CommitProgress(phase: "done", msg: "演示模式：未执行真实写入或重启",
+                commitProgress = CommitProgress(phase: "done", msg: L("演示模式：未执行真实写入或重启"),
                                                 ok: true, reason: nil, detail: ["demo": .bool(true)])
-                return demoOKResult("演示模式：已模拟写入流程（不会重启真实主程序）", data: [
+                return demoOKResult(L("演示模式：已模拟写入流程（不会重启真实主程序）"), data: [
                     "started": .bool(true), "demo": .bool(true)
                 ])
             }
-            return demoOKResult("演示模式：calib.op 已模拟")
+            return demoOKResult(L("演示模式：calib.op 已模拟"))
         case "imu.op":
             if op == "verify" {
-                return demoOKResult("演示模式：已模拟 IMU 方向验证", data: ["ok": .bool(true), "verified": .bool(true)])
+                return demoOKResult(L("演示模式：已模拟 IMU 方向验证"), data: ["ok": .bool(true), "verified": .bool(true)])
             }
-            return demoOKResult("演示模式：已模拟 imu.op「\(op)」")
+            return demoOKResult(L("演示模式：已模拟 imu.op「%@」", String(describing: op)))
         case "check.op":
             return demoCheckCommand(op, args)
         case "onboard.op":
-            return demoOKResult("演示模式：已模拟上手清单操作「\(op)」")
+            return demoOKResult(L("演示模式：已模拟上手清单操作「%@」", String(describing: op)))
         default:
-            return demoOKResult("演示模式：已模拟指令 \(name)\(op.isEmpty ? "" : " \(op)")")
+            return demoOKResult(L("演示模式：已模拟指令 %@%@", String(describing: name), String(describing: op.isEmpty ? "" : " \(op)")))
         }
     }
 
     private func demoCommandResult(_ name: String, _ op: String, _ args: [String: JSONValue]) -> CommandResult {
         switch op {
         case "poses":
-            return demoOKResult("演示模式：样例姿态", data: ["poses": .array(DemoData.demoPoses().map { .object($0) })])
+            return demoOKResult(L("演示模式：样例姿态"), data: ["poses": .array(DemoData.demoPoses().map { .object($0) })])
         case "save_pose", "delete_pose":
-            return demoOKResult("演示模式：已模拟姿态操作「\(op)」", data: ["poses": .array(DemoData.demoPoses().map { .object($0) })])
+            return demoOKResult(L("演示模式：已模拟姿态操作「%@」", String(describing: op)), data: ["poses": .array(DemoData.demoPoses().map { .object($0) })])
         case "find":
             var found: [[String: JSONValue]] = []
             for def in DemoData.servoDefs where def.id != 14 && def.id != 34 {
@@ -1064,12 +1064,12 @@ final class StudioClient: ObservableObject {
                           "firmware": .string("0.1"), "model": .string("demo")])
             found.append(["id": .number(200), "known": .bool(false), "kind": .string("imu")])
             found.sort { ($0["id"]?.doubleValue ?? 0) < ($1["id"]?.doubleValue ?? 0) }
-            return demoOKResult("演示模式：找到样例设备（不会访问总线）", data: [
+            return demoOKResult(L("演示模式：找到样例设备（不会访问总线）"), data: [
                 "found": .array(found.map { .object($0) }),
                 "missing": .array([.number(14), .number(34)])
             ])
         case "set_id":
-            return demoOKResult("演示模式：已模拟写入舵机 ID", data: [
+            return demoOKResult(L("演示模式：已模拟写入舵机 ID"), data: [
                 "ok": .bool(true), "old": args["old"] ?? .null, "new": args["new"] ?? .null
             ])
         case "goal":
@@ -1084,11 +1084,11 @@ final class StudioClient: ObservableObject {
             var snap = DemoData.servoSnapshot()
             snap["rows"] = .array(rows.map { .object($0) })
             servo = ServoSnapshot(raw: snap)
-            return demoOKResult("演示模式：已模拟 \(id) 号舵机目标位 → \(pos)", data: [:])
+            return demoOKResult(L("演示模式：已模拟 %@ 号舵机目标位 → %@", String(describing: id), String(describing: pos)), data: [:])
         case "scan":
-            return demoOKResult("演示模式：在线 15 颗（样例）", data: ["found": .array(DemoData.servoDefs.map { .number(Double($0.id)) }), "lost": .array([])])
+            return demoOKResult(L("演示模式：在线 15 颗（样例）"), data: ["found": .array(DemoData.servoDefs.map { .number(Double($0.id)) }), "lost": .array([])])
         default:
-            return demoOKResult("演示模式：已模拟 servo.op「\(op)」", data: [:])
+            return demoOKResult(L("演示模式：已模拟 servo.op「%@」", String(describing: op)), data: [:])
         }
     }
 
@@ -1097,50 +1097,50 @@ final class StudioClient: ObservableObject {
         case "view":
             var view = DemoData.checkView()
             if demoCheckRecording {
-                view["recording"] = .object(["id": .string("demo-check-live"), "label": .string("演示记录"),
+                view["recording"] = .object(["id": .string("demo-check-live"), "label": .string(L("演示记录")),
                                             "seconds": .number(1.2), "frames": .number(120)])
             }
-            return demoOKResult("演示模式：样例体检数据", data: view)
+            return demoOKResult(L("演示模式：样例体检数据"), data: view)
         case "status":
             if demoCheckRecording {
-                return demoOKResult("演示模式", data: ["recording": .object([
-                    "id": .string("demo-check-live"), "label": .string("演示记录"),
+                return demoOKResult(L("演示模式"), data: ["recording": .object([
+                    "id": .string("demo-check-live"), "label": .string(L("演示记录")),
                     "seconds": .number(1.2), "frames": .number(120)
                 ])])
             }
-            return demoOKResult("演示模式", data: [:])
+            return demoOKResult(L("演示模式"), data: [:])
         case "start":
             demoCheckRecording = true
-            return demoOKResult("演示模式：已模拟开始录制", data: ["recording": .object([
-                "id": .string("demo-check-live"), "label": .string(args.text("action") ?? "演示记录"),
+            return demoOKResult(L("演示模式：已模拟开始录制"), data: ["recording": .object([
+                "id": .string("demo-check-live"), "label": .string(args.text("action") ?? L("演示记录")),
                 "seconds": .number(0.0), "frames": .number(0)
             ])])
         case "stop":
             demoCheckRecording = false
             if args.flag("discard") {
-                return demoOKResult("演示模式：已丢掉这一段", data: ["saved": .bool(false), "why": .string("演示模式：已丢弃")])
+                return demoOKResult(L("演示模式：已丢掉这一段"), data: ["saved": .bool(false), "why": .string(L("演示模式：已丢弃"))])
             }
-            return demoOKResult("演示模式：已保存样例记录", data: ["saved": .bool(true), "id": .string("demo-rec")])
+            return demoOKResult(L("演示模式：已保存样例记录"), data: ["saved": .bool(true), "id": .string("demo-rec")])
         case "get", "edit":
-            return demoOKResult("演示模式：样例报告", data: DemoData.checkRecord())
+            return demoOKResult(L("演示模式：样例报告"), data: DemoData.checkRecord())
         case "export":
-            return demoOKResult("演示模式：样例导出", data: ["name": .string("demo-rec.json"), "note": .string("演示模式：样例数据")])
+            return demoOKResult(L("演示模式：样例导出"), data: ["name": .string("demo-rec.json"), "note": .string(L("演示模式：样例数据"))])
         case "delete":
-            return demoOKResult("演示模式：已模拟删除记录")
+            return demoOKResult(L("演示模式：已模拟删除记录"))
         case "drive_start":
             demoCheckRecording = true
-            return demoOKResult("演示模式：已模拟固定指令走", data: ["recording": .object([
-                "id": .string("demo-drive"), "label": .string("固定指令走（演示）"),
+            return demoOKResult(L("演示模式：已模拟固定指令走"), data: ["recording": .object([
+                "id": .string("demo-drive"), "label": .string(L("固定指令走（演示）")),
                 "drive": .object(["phase": .string("running"), "left_s": .number(3.0),
                                   "pct": .number(70), "hold_s": .number(4.0)])
             ])])
         case "drive_hb":
-            return demoOKResult("演示模式")
+            return demoOKResult(L("演示模式"))
         case "drive_stop":
             demoCheckRecording = false
-            return demoOKResult("演示模式：已模拟停止固定指令走", data: ["saved": .bool(true), "id": .string("demo-rec")])
+            return demoOKResult(L("演示模式：已模拟停止固定指令走"), data: ["saved": .bool(true), "id": .string("demo-rec")])
         default:
-            return demoOKResult("演示模式：check.op 已模拟")
+            return demoOKResult(L("演示模式：check.op 已模拟"))
         }
     }
 
@@ -1157,8 +1157,8 @@ final class StudioClient: ObservableObject {
     }
 
     func notifyResult(_ result: CommandResult, success: String? = nil) {
-        if result.ok { notify(success ?? (result.reason?.isEmpty == false ? result.reason! : "完成")) }
-        else { notify("未完成：\(result.message)") }
+        if result.ok { notify(success ?? (result.reason?.isEmpty == false ? result.reason! : L("完成"))) }
+        else { notify(L("未完成：%@", String(describing: result.message))) }
     }
 
     func dismissToast() {

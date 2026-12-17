@@ -23,8 +23,8 @@ struct APIResponse {
         if let e = json["error"]?.stringValue, !e.isEmpty { return e }
         if let e = json["reason"]?.stringValue, !e.isEmpty { return e }
         if let transportError, !transportError.isEmpty { return transportError }
-        if status == 0 { return "连不上 Studio" }
-        if !ok { return "请求失败（HTTP \(status)）" }
+        if status == 0 { return L("连不上 Studio") }
+        if !ok { return L("请求失败（HTTP %@）", String(describing: status)) }
         return nil
     }
 
@@ -41,9 +41,9 @@ struct CommandResult {
     var message: String {
         if let reason, !reason.isEmpty { return reason }
         if let error, !error.isEmpty { return error }
-        if ok { return "完成" }
+        if ok { return L("完成") }
         if let r = raw["reason"]?.stringValue { return r }
-        return "没有回执"
+        return L("没有回执")
     }
 
     static func failure(_ message: String) -> CommandResult {
@@ -64,17 +64,17 @@ enum Posture: String {
 
     var label: String {
         switch self {
-        case .absent: return "主程序没在跑"
-        case .starting: return "启动中"
-        case .commissioning: return "标定模式"
-        case .sitting: return "坐着"
-        case .limp: return "已卸力"
-        case .walking: return "走路中"
-        case .policy: return "模型接管"
-        case .holding: return "保持站姿"
-        case .homing: return "正在回站姿"
-        case .servoSession: return "正在调舵机"
-        case .unknown: return "状态未知"
+        case .absent: return L("主程序没在跑")
+        case .starting: return L("启动中")
+        case .commissioning: return L("标定模式")
+        case .sitting: return L("坐着")
+        case .limp: return L("已卸力")
+        case .walking: return L("走路中")
+        case .policy: return L("模型接管")
+        case .holding: return L("保持站姿")
+        case .homing: return L("正在回站姿")
+        case .servoSession: return L("正在调舵机")
+        case .unknown: return L("状态未知")
         }
     }
 
@@ -129,10 +129,10 @@ struct OnboardingRow: Identifiable {
 
     var stateLabel: String {
         switch state {
-        case "ok": return marked == "skip" ? "已跳过" : (marked == "done" ? "已完成" : "完成")
-        case "todo": return "待办"
-        case "no": return "未完成"
-        case "unk": return "未知"
+        case "ok": return marked == "skip" ? L("已跳过") : (marked == "done" ? L("已完成") : L("完成"))
+        case "todo": return L("待办")
+        case "no": return L("未完成")
+        case "unk": return L("未知")
         default: return state
         }
     }
@@ -220,11 +220,11 @@ struct StudioState {
     var imuStatus: String { imu.text("status") ?? "—" }
     var imuStatusLabel: String {
         switch imuStatus {
-        case "ok": return "正常"
-        case "unverified": return "方向未确认"
-        case "frozen": return "读数冻住"
-        case "missing": return "没读到"
-        default: return "未知"
+        case "ok": return L("正常")
+        case "unverified": return L("方向未确认")
+        case "frozen": return L("读数冻住")
+        case "missing": return L("没读到")
+        default: return L("未知")
         }
     }
     var imuStatusColor: Color {
@@ -277,19 +277,19 @@ struct StudioState {
     var autonomous: Bool { raw["autonomous"]?.truthy ?? false }
     var driver: [String: JSONValue] { raw.dict("driver") }
     var driverLabel: String {
-        guard raw["driver"] != nil, !(raw["driver"]?.isNull ?? true) else { return "当前操控：未知" }
+        guard raw["driver"] != nil, !(raw["driver"]?.isNull ?? true) else { return L("当前操控：未知") }
         let source = driver["source"]?.stringValue
         var who: String
         switch source {
-        case nil: who = "无人"
-        case "padd": who = "手柄"
-        case "autod": who = "自主"
-        case "studio": who = "控制台"
+        case nil: who = L("无人")
+        case "padd": who = L("手柄")
+        case "autod": who = L("自主")
+        case "studio": who = L("控制台")
         case .some(let s): who = s
         }
         let limited = driver.list("limited_by").contains { $0.stringValue == "deadman" }
-        if limited { who += "（暂停）" }
-        return "当前操控：\(who)"
+        if limited { who += L("（暂停）") }
+        return L("当前操控：%@", String(describing: who))
     }
 
     var todo: [TodoItem] {
@@ -383,10 +383,10 @@ struct ServoSnapshot {
     var idleSupported: Bool { raw["idle_on"] != nil || raw["idle"] != nil }
 
     var groupRows: [(String, [ServoRow])] {
-        let order = ["左腿", "右腿", "头颈"]
+        let order = [L("左腿"), L("右腿"), L("头颈")]
         var map: [String: [ServoRow]] = [:]
         for row in rows {
-            let key = row.group.isEmpty ? (row.id >= 30 ? "头颈" : (row.id >= 20 ? "左腿" : "右腿")) : row.group
+            let key = row.group.isEmpty ? (row.id >= 30 ? L("头颈") : (row.id >= 20 ? L("左腿") : L("右腿"))) : row.group
             map[key, default: []].append(row)
         }
         return map.keys.sorted { a, b in
@@ -494,9 +494,9 @@ struct LogEntry: Identifiable {
         var parts = [time]
         if !cat.isEmpty { parts.append("[\(cat)]") }
         parts.append(msg)
-        if let step, !step.isEmpty { parts.append("· 步骤：\(step)") }
+        if let step, !step.isEmpty { parts.append(L("· 步骤：%@", String(describing: step))) }
         if let hint, !hint.isEmpty { parts.append("· \(hint)") }
-        if let rawText, !rawText.isEmpty { parts.append("· 原文：\(rawText)") }
+        if let rawText, !rawText.isEmpty { parts.append(L("· 原文：%@", String(describing: rawText))) }
         return parts.joined(separator: " ")
     }
 }
@@ -512,10 +512,10 @@ struct CommitProgress {
     var isFinished: Bool { phase == "done" || phase == "failed" }
     var title: String {
         switch phase {
-        case "started": return "开始写进主程序"
-        case "running": return "正在写入…"
-        case "done": return "写入完成"
-        case "failed": return "写入失败"
+        case "started": return L("开始写进主程序")
+        case "running": return L("正在写入…")
+        case "done": return L("写入完成")
+        case "failed": return L("写入失败")
         default: return phase
         }
     }

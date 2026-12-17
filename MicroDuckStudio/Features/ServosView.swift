@@ -25,9 +25,9 @@ struct ServosView: View {
     }
 
     private static let standardPositions: [(id: Int, name: String)] = [
-        (10, "右髋偏航"), (11, "右髋横滚"), (12, "右髋俯仰"), (13, "右膝"), (14, "右踝"),
-        (20, "左髋偏航"), (21, "左髋横滚"), (22, "左髋俯仰"), (23, "左膝"), (24, "左踝"),
-        (30, "颈部俯仰"), (31, "头部俯仰"), (32, "头部偏航"), (33, "头部横滚"), (34, "嘴巴")
+        (10, L("右髋偏航")), (11, L("右髋横滚")), (12, L("右髋俯仰")), (13, L("右膝")), (14, L("右踝")),
+        (20, L("左髋偏航")), (21, L("左髋横滚")), (22, L("左髋俯仰")), (23, L("左膝")), (24, L("左踝")),
+        (30, L("颈部俯仰")), (31, L("头部俯仰")), (32, L("头部偏航")), (33, L("头部横滚")), (34, L("嘴巴"))
     ]
 
     private var snap: ServoSnapshot? { client.servo }
@@ -43,9 +43,9 @@ struct ServosView: View {
                 torqueCard
                 poseCard
                 rowsCard
-                RawCommandCard(title: "舵机原始指令（servo.op）",
-                               hint: "例如 {\"op\":\"timing\",\"id\":20}、{\"op\":\"write_reg\",\"id\":20,\"reg\":64,\"value\":0}。完整参数以官方 servo_ops 为准。",
-                               buttonTitle: "发送 servo.op", text: $rawArgs) { json in
+                RawCommandCard(title: L("舵机原始指令（servo.op）"),
+                               hint: L("例如 {\"op\":\"timing\",\"id\":20}、{\"op\":\"write_reg\",\"id\":20,\"reg\":64,\"value\":0}。完整参数以官方 servo_ops 为准。"),
+                               buttonTitle: L("发送 servo.op"), text: $rawArgs) { json in
                     await client.cmd("servo.op", json.objectValue ?? [:], timeout: 30)
                 }
             }
@@ -56,30 +56,30 @@ struct ServosView: View {
         .onDisappear {
             Task { _ = await client.servoClose(ifIdle: true) }
         }
-        .confirmationDialog("确认写入舵机 ID？", isPresented: Binding(
+        .confirmationDialog(L("确认写入舵机 ID？"), isPresented: Binding(
             get: { pendingSetID != nil },
             set: { if !$0 { pendingSetID = nil } }
         ), titleVisibility: .visible, presenting: pendingSetID) { pending in
-            Button("把 \(pending.from) 号改成 \(pending.to) 号", role: .destructive) {
+            Button(L("把 %@ 号改成 %@ 号", String(describing: pending.from), String(describing: pending.to)), role: .destructive) {
                 Task { await writeServoID(from: pending.from, to: pending.to) }
                 pendingSetID = nil
             }
-            Button("取消", role: .cancel) { pendingSetID = nil }
+            Button(L("取消"), role: .cancel) { pendingSetID = nil }
         } message: { pending in
             Text(pending.ask)
         }
     }
 
     private var safety: some View {
-        Banner(kind: .warn, text: "真实机器人安全提示",
-               detail: "接管总线可能让舵机突然运动。请先扶稳鸭子、清空周围空间；右上角「卸力」始终可用。")
+        Banner(kind: .warn, text: L("真实机器人安全提示"),
+               detail: L("接管总线可能让舵机突然运动。请先扶稳鸭子、清空周围空间；右上角「卸力」始终可用。"))
     }
 
     @ViewBuilder
     private var stateCard: some View {
         let s = snap
-        StudioCard("总线状态", systemImage: "bolt.horizontal.circle", trailing: AnyView(
-            Pill(text: (s?.isOpen ?? false) ? "已接管" : (s?.state ?? "closed"),
+        StudioCard(L("总线状态"), systemImage: "bolt.horizontal.circle", trailing: AnyView(
+            Pill(text: (s?.isOpen ?? false) ? L("已接管") : (s?.state ?? "closed"),
                  color: (s?.isOpen ?? false) ? .green : .orange,
                  systemImage: (s?.isOpen ?? false) ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
         )) {
@@ -87,23 +87,23 @@ struct ServosView: View {
                 InlineMessage(text: openError, isError: true)
             }
             if let s {
-                InfoRow(label: "状态", value: s.state, systemImage: "circle.fill")
-                InfoRow(label: "端口 / 来源", value: (s.port ?? "—") + (s.source.map { " · \($0)" } ?? ""), systemImage: "cable.connector")
-                InfoRow(label: "在线舵机", value: "\(s.online ?? 0) / \(s.total ?? 15)", systemImage: "slider.horizontal.3")
-                InfoRow(label: "平均电压", value: s.avgVolts.map { Format.fixed($0, 2, unit: " V") } ?? "—", systemImage: "battery.50")
-                InfoRow(label: "估算电量", value: s.batteryPct.map { Format.fixed($0, 0, unit: "%") } ?? "—", systemImage: "battery.75")
-                InfoRow(label: "空闲 / 占用", value: s.idle ? "空闲" : "有操作/保持中", systemImage: "clock")
-                if s.sim { Banner(kind: .info, text: "当前为模拟 / 演示模式，不会驱动真实舵机。") }
+                InfoRow(label: L("状态"), value: s.state, systemImage: "circle.fill")
+                InfoRow(label: L("端口 / 来源"), value: (s.port ?? "—") + (s.source.map { " · \($0)" } ?? ""), systemImage: "cable.connector")
+                InfoRow(label: L("在线舵机"), value: "\(s.online ?? 0) / \(s.total ?? 15)", systemImage: "slider.horizontal.3")
+                InfoRow(label: L("平均电压"), value: s.avgVolts.map { Format.fixed($0, 2, unit: " V") } ?? "—", systemImage: "battery.50")
+                InfoRow(label: L("估算电量"), value: s.batteryPct.map { Format.fixed($0, 0, unit: "%") } ?? "—", systemImage: "battery.75")
+                InfoRow(label: L("空闲 / 占用"), value: s.idle ? L("空闲") : L("有操作/保持中"), systemImage: "clock")
+                if s.sim { Banner(kind: .info, text: L("当前为模拟 / 演示模式，不会驱动真实舵机。")) }
                 if let err = s.error, !err.isEmpty { InlineMessage(text: err) }
             } else {
-                EmptyHint(text: client.connection.isOpen ? "等待舵机快照…" : "还没连上 Studio", systemImage: "bolt.slash")
+                EmptyHint(text: client.connection.isOpen ? L("等待舵机快照…") : L("还没连上 Studio"), systemImage: "bolt.slash")
             }
             HStack(spacing: 8) {
-                ActionButton(title: isOpen ? "重新接管" : "打开舵机总线", systemImage: "power",
+                ActionButton(title: isOpen ? L("重新接管") : L("打开舵机总线"), systemImage: "power",
                              tint: .blue, busy: busyKey == "open", disabled: busyKey != nil) {
                     Task { await openServos() }
                 }
-                ActionButton(title: "重新扫描", systemImage: "arrow.clockwise", tint: .teal,
+                ActionButton(title: L("重新扫描"), systemImage: "arrow.clockwise", tint: .teal,
                              busy: busyKey == "scan", disabled: busyKey != nil || !isOpen) {
                     run("scan") { await client.servoOp(["op": "scan", "ids": "20-24,30-34,10-14"], timeout: 30) }
                 }
@@ -112,20 +112,20 @@ struct ServosView: View {
     }
 
     private var officialCard: some View {
-        StudioCard("官方姿势与灵动", systemImage: "figure.stand") {
+        StudioCard(L("官方姿势与灵动"), systemImage: "figure.stand") {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                officialButton("zero", "零位 2048", "scope", .blue)
-                officialButton("stand", "站姿", "figure.stand", .green)
-                officialButton("sit", "坐姿", "chair.lounge", .indigo)
-                officialButton("fold", "去折叠（膝限位 88°）", "arrow.down.right.and.arrow.up.left", .orange)
+                officialButton("zero", L("零位 2048"), "scope", .blue)
+                officialButton("stand", L("站姿"), "figure.stand", .green)
+                officialButton("sit", L("坐姿"), "chair.lounge", .indigo)
+                officialButton("fold", L("去折叠（膝限位 88°）"), "arrow.down.right.and.arrow.up.left", .orange)
             }
             HStack(spacing: 8) {
-                ActionButton(title: "灵动：开/关", systemImage: "sparkles", tint: .purple,
+                ActionButton(title: L("灵动：开/关"), systemImage: "sparkles", tint: .purple,
                              busy: busyKey == "idle", disabled: busyKey != nil || !isOpen) {
                     let on = !(snap?.raw.flag("idle_on") ?? snap?.raw.flag("idle") ?? false)
                     run("idle") { await client.servoOp(["op": "idle", "on": .bool(on)], timeout: 15) }
                 }
-                ActionButton(title: "停止运动", systemImage: "stop.fill", tint: .red,
+                ActionButton(title: L("停止运动"), systemImage: "stop.fill", tint: .red,
                              busy: busyKey == "stop", disabled: busyKey != nil || !isOpen) {
                     run("stop") { await client.servoOp(["op": "stop"], timeout: 10) }
                 }
@@ -144,23 +144,23 @@ struct ServosView: View {
     }
 
     private var numberingCard: some View {
-        StudioCard("新舵机编号", systemImage: "number.circle.fill", trailing: AnyView(
-            Pill(text: numberingFound == nil ? "未扫描" : "已找到 \(foundNumberingItems.count) 颗",
+        StudioCard(L("新舵机编号"), systemImage: "number.circle.fill", trailing: AnyView(
+            Pill(text: numberingFound == nil ? L("未扫描") : L("已找到 %@ 颗", String(describing: foundNumberingItems.count)),
                  color: numberingFound == nil ? .secondary : .blue)
         )) {
-            Banner(kind: .warn, text: "一次只接一颗新舵机",
-                   detail: "改 ID 会写 EEPROM；200 号为 IMU 小板。")
-            ActionButton(title: "找舵机（扫描 0–253）", systemImage: "magnifyingglass", tint: .blue,
+            Banner(kind: .warn, text: L("一次只接一颗新舵机"),
+                   detail: L("改 ID 会写 EEPROM；200 号为 IMU 小板。"))
+            ActionButton(title: L("找舵机（扫描 0–253）"), systemImage: "magnifyingglass", tint: .blue,
                          busy: busyKey == "numbering-find", disabled: busyKey != nil || !isOpen) {
                 startFindServos()
             }
             if let found = numberingFound {
                 if found.isEmpty {
-                    Text("一颗都没找到：检查舵机线和电池是否接好，确认已接管总线。")
+                    Text(L("一颗都没找到：检查舵机线和电池是否接好，确认已接管总线。"))
                         .font(.caption).foregroundStyle(.orange)
                 } else {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("总线上的设备").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        Text(L("总线上的设备")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 118), spacing: 6)], alignment: .leading, spacing: 6) {
                             ForEach(Array(foundNumberingItems.enumerated()), id: \.offset) { _, item in
                                 let id = item.int("id") ?? -1
@@ -179,21 +179,21 @@ struct ServosView: View {
                     }
                     let freshCount = foundServoOptions.filter { !$0.flag("known") }.count
                     if freshCount > 1 {
-                        Text("有 \(freshCount) 颗还没编号的舵机。编号相同的两颗会一起被改，先确认它们编号各不相同。")
+                        Text(L("有 %@ 颗还没编号的舵机。编号相同的两颗会一起被改，先确认它们编号各不相同。", String(describing: freshCount)))
                             .font(.caption).foregroundStyle(.orange)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if numberingMissing.isEmpty {
-                        Text("15 个标准位置都齐了。").font(.caption).foregroundStyle(.green)
+                        Text(L("15 个标准位置都齐了。")).font(.caption).foregroundStyle(.green)
                     } else {
-                        Text("还缺 \(numberingMissing.count) 个标准位置：\(numberingMissing.map(String.init).joined(separator: "、"))")
+                        Text(L("还缺 %@ 个标准位置：%@", String(describing: numberingMissing.count), String(describing: numberingMissing.map(String.init).joined(separator: "、"))))
                             .font(.caption2).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if !foundServoOptions.isEmpty && !numberingMissing.isEmpty {
                         Divider()
-                        Picker("要改的舵机", selection: $numberingFrom) {
-                            Text("选择要改的舵机").tag("")
+                        Picker(L("要改的舵机"), selection: $numberingFrom) {
+                            Text(L("选择要改的舵机")).tag("")
                             ForEach(Array(foundServoOptions.enumerated()), id: \.offset) { _, item in
                                 let id = item.int("id") ?? -1
                                 Text("\(id) · \(numberingItemLabel(item))").tag(String(id))
@@ -201,20 +201,20 @@ struct ServosView: View {
                         }
                         .pickerStyle(.menu)
                         .tint(.primary)
-                        Picker("编成位置", selection: $numberingTo) {
-                            Text("选择目标位置").tag("")
+                        Picker(L("编成位置"), selection: $numberingTo) {
+                            Text(L("选择目标位置")).tag("")
                             ForEach(numberingMissing, id: \.self) { id in
                                 Text("\(id) · \(numberingPositionName(id))").tag(String(id))
                             }
                         }
                         .pickerStyle(.menu)
                         .tint(.primary)
-                        ActionButton(title: "写 ID", systemImage: "pencil.and.outline", tint: .red, prominent: true,
+                        ActionButton(title: L("写 ID"), systemImage: "pencil.and.outline", tint: .red, prominent: true,
                                      disabled: busyKey != nil || !isOpen || numberingFrom.isEmpty || numberingTo.isEmpty || numberingFrom == numberingTo) {
                             askWriteID()
                         }
                     } else if foundServoOptions.isEmpty && numberingFound != nil {
-                        Text("只找到 IMU 小板或没有可改的舵机；接上一颗新舵机后再点「找舵机」。")
+                        Text(L("只找到 IMU 小板或没有可改的舵机；接上一颗新舵机后再点「找舵机」。"))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -226,14 +226,14 @@ struct ServosView: View {
     }
 
     private func numberingPositionName(_ id: Int) -> String {
-        Self.standardPositions.first(where: { $0.id == id })?.name ?? "自定义 \(id)"
+        Self.standardPositions.first(where: { $0.id == id })?.name ?? L("自定义 %@", String(describing: id))
     }
 
     private func numberingItemLabel(_ item: [String: JSONValue]) -> String {
-        if item.text("kind") == "imu" { return "IMU 小板" }
+        if item.text("kind") == "imu" { return L("IMU 小板") }
         let id = item.int("id") ?? -1
         if item.flag("known") { return numberingPositionName(id) }
-        return "还没编号"
+        return L("还没编号")
     }
 
     private func startFindServos() {
@@ -251,7 +251,7 @@ struct ServosView: View {
         let result = await client.servoOp(["op": "find"], timeout: 45)
         guard result.ok else {
             numberingNoteOK = false
-            numberingNote = "找舵机失败：\(result.message)"
+            numberingNote = L("找舵机失败：%@", String(describing: result.message))
             return false
         }
         let data = result.data?.objectValue
@@ -277,7 +277,7 @@ struct ServosView: View {
         let target = numberingPositionName(to)
         pendingSetID = PendingSetID(
             from: from, to: to,
-            ask: "把 \(from) 号改成 \(to) 号（\(target)）？改的时候总线上只能有一颗 \(from) 号；写 ID 会修改舵机 EEPROM，请先扶稳鸭子。"
+            ask: L("把 %@ 号改成 %@ 号（%@）？改的时候总线上只能有一颗 %@ 号；写 ID 会修改舵机 EEPROM，请先扶稳鸭子。", String(describing: from), String(describing: to), String(describing: target), String(describing: from))
         )
     }
 
@@ -294,7 +294,7 @@ struct ServosView: View {
             guard result.ok else {
                 busyKey = nil
                 numberingNoteOK = false
-                numberingNote = "写 ID 失败：\(result.message)"
+                numberingNote = L("写 ID 失败：%@", String(describing: result.message))
                 return
             }
             let wroteOK = result.data?.objectValue?.flag("ok") ?? false
@@ -304,18 +304,18 @@ struct ServosView: View {
                 let left = numberingMissing
                 if wroteOK {
                     numberingNoteOK = true
-                    numberingNote = "这颗现在是 \(to) 号（\(numberingPositionName(to))）。" +
-                        (left.isEmpty ? "15 个位置都齐了。" : "还差 \(left.count) 颗（\(left.map(String.init).joined(separator: "、"))）：断电换下一颗，再点「找舵机」。")
+                    numberingNote = L("这颗现在是 %@ 号（%@）。", String(describing: to), String(describing: numberingPositionName(to))) +
+                        (left.isEmpty ? L("15 个位置都齐了。") : L("还差 %@ 颗（%@）：断电换下一颗，再点「找舵机」。", String(describing: left.count), String(describing: left.map(String.init).joined(separator: "、"))))
                 } else {
                     numberingNoteOK = false
-                    numberingNote = "写了，但 \(to) 号 ping 不通：再点一次「找舵机」看它现在是几号。"
+                    numberingNote = L("写了，但 %@ 号 ping 不通：再点一次「找舵机」看它现在是几号。", String(describing: to))
                 }
             } else if wroteOK {
                 numberingNoteOK = true
-                numberingNote = "已写入 \(from) → \(to)（新 ID ping 得通），但重新扫描失败，请手动再点「找舵机」。"
+                numberingNote = L("已写入 %@ → %@（新 ID ping 得通），但重新扫描失败，请手动再点「找舵机」。", String(describing: from), String(describing: to))
             } else {
                 numberingNoteOK = false
-                numberingNote = "写了，但 \(to) 号 ping 不通：再点一次「找舵机」看它现在是几号。"
+                numberingNote = L("写了，但 %@ 号 ping 不通：再点一次「找舵机」看它现在是几号。", String(describing: to))
             }
         }
     }
@@ -333,13 +333,13 @@ struct ServosView: View {
     }
 
     private var torqueCard: some View {
-        StudioCard("扭矩与急停", systemImage: "shield.lefthalf.filled") {
+        StudioCard(L("扭矩与急停"), systemImage: "shield.lefthalf.filled") {
             HStack(spacing: 8) {
-                ActionButton(title: "全部扭矩开", systemImage: "lock.open.fill", tint: .green,
+                ActionButton(title: L("全部扭矩开"), systemImage: "lock.open.fill", tint: .green,
                              busy: busyKey == "torqueOn", disabled: busyKey != nil || !isOpen) {
                     run("torqueOn") { await client.servoOp(["op": "torque", "on": 1], timeout: 20) }
                 }
-                ActionButton(title: "全部卸力（急停）", systemImage: "bolt.slash.fill", tint: .red, prominent: true,
+                ActionButton(title: L("全部卸力（急停）"), systemImage: "bolt.slash.fill", tint: .red, prominent: true,
                              busy: busyKey == "relax", disabled: busyKey != nil) {
                     guard busyKey == nil else { return }
                     busyKey = "relax"
@@ -354,22 +354,22 @@ struct ServosView: View {
     }
 
     private var poseCard: some View {
-        StudioCard("保存的姿态", systemImage: "bookmark.fill") {
+        StudioCard(L("保存的姿态"), systemImage: "bookmark.fill") {
             if poses.isEmpty {
-                Text("暂无保存的姿态").foregroundStyle(.secondary)
+                Text(L("暂无保存的姿态")).foregroundStyle(.secondary)
             } else {
                 ForEach(Array(poses.enumerated()), id: \.offset) { _, value in
                     let p = value.objectValue ?? [:]
                     HStack(spacing: 8) {
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(p.text("name") ?? "未命名").font(.subheadline.weight(.medium))
+                            Text(p.text("name") ?? L("未命名")).font(.subheadline.weight(.medium))
                             if let time = p.text("time") {
                                 Text(time).font(.caption2).foregroundStyle(.secondary)
                             }
                         }
                         Spacer()
                         if let file = p.text("file") {
-                            Button("过去") {
+                            Button(L("过去")) {
                                 run("go-\(file)") {
                                     await client.servoOp(["op": "go_pose", "file": .string(file),
                                                           "seconds": 1.5, "mode": "profile", "acc": 100], timeout: 30)
@@ -392,10 +392,10 @@ struct ServosView: View {
                 }
             }
             HStack(spacing: 8) {
-                TextField("姿态名字，例如 缩起来", text: $saveName)
+                TextField(L("姿态名字，例如 缩起来"), text: $saveName)
                     .textFieldStyle(.roundedBorder)
                     .autocorrectionDisabled()
-                Button("存当前位置") {
+                Button(L("存当前位置")) {
                     let name = saveName.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !name.isEmpty else { return }
                     run("savePose") {
@@ -410,14 +410,14 @@ struct ServosView: View {
                 .buttonStyle(SoftActionButtonStyle(tint: .green))
                 .disabled(busyKey != nil || !isOpen || saveName.trimmingCharacters(in: .whitespaces).isEmpty)
             }
-            Button("刷新姿态列表") { Task { await refreshPoses() } }
+            Button(L("刷新姿态列表")) { Task { await refreshPoses() } }
                 .font(.caption.weight(.semibold))
                 .disabled(busyKey != nil || !isOpen)
         }
     }
 
     private var rowsCard: some View {
-        StudioCard("15 颗舵机", systemImage: "list.number") {
+        StudioCard(L("15 颗舵机"), systemImage: "list.number") {
             if let snap, !snap.rows.isEmpty {
                 ForEach(snap.groupRows, id: \.0) { group, rows in
                     Text(group).font(.caption.weight(.bold)).foregroundStyle(.secondary)
@@ -431,7 +431,7 @@ struct ServosView: View {
                     }
                 }
             } else {
-                EmptyHint(text: "接管总线或等主程序上报后会显示每颗舵机的位置、电压、温度与扭矩。", systemImage: "slider.horizontal.3")
+                EmptyHint(text: L("接管总线或等主程序上报后会显示每颗舵机的位置、电压、温度与扭矩。"), systemImage: "slider.horizontal.3")
             }
         }
     }
@@ -443,11 +443,11 @@ struct ServosView: View {
         let result = await client.servoOpen()
         busyKey = nil
         if result.ok {
-            client.notify("舵机总线已打开")
+            client.notify(L("舵机总线已打开"))
             await refreshPoses()
         } else {
             openError = result.message
-            client.notify("打开舵机总线未完成：\(result.message)")
+            client.notify(L("打开舵机总线未完成：%@", String(describing: result.message)))
         }
     }
 
@@ -490,15 +490,15 @@ private struct ServoRowCard: View {
                 Text(row.nameCN).font(.subheadline.weight(.medium))
                 Spacer()
                 if let torque = row.torque {
-                    Pill(text: torque ? "扭矩开" : "卸力", color: torque ? .green : .orange)
+                    Pill(text: torque ? L("扭矩开") : L("卸力"), color: torque ? .green : .orange)
                 }
-                if !row.fresh { Pill(text: "未更新", color: .red) }
+                if !row.fresh { Pill(text: L("未更新"), color: .red) }
             }
             HStack(spacing: 10) {
-                metric("原始", row.rawPosition.map(String.init) ?? "—")
-                metric("角度", row.deg.map { Format.fixed($0, 1, unit: "°") } ?? "—")
-                metric("电压", row.volts.map { Format.fixed($0, 2, unit: "V") } ?? "—")
-                metric("温度", row.temp.map { Format.fixed($0, 0, unit: "°C") } ?? "—")
+                metric(L("原始"), row.rawPosition.map(String.init) ?? "—")
+                metric(L("角度"), row.deg.map { Format.fixed($0, 1, unit: "°") } ?? "—")
+                metric(L("电压"), row.volts.map { Format.fixed($0, 2, unit: "V") } ?? "—")
+                metric(L("温度"), row.temp.map { Format.fixed($0, 0, unit: "°C") } ?? "—")
             }
             if let status = row.status, !status.isEmpty {
                 Text(status).font(.caption2).foregroundStyle(.secondary)
@@ -507,7 +507,7 @@ private struct ServoRowCard: View {
                 Slider(value: $target, in: 0...4095, step: 1)
                     .disabled(!enabled)
                 Text("\(Int(target))").font(.system(.caption, design: .monospaced)).frame(width: 40, alignment: .trailing)
-                Button("设到此") { onGoal(row.id, Int(target)) }
+                Button(L("设到此")) { onGoal(row.id, Int(target)) }
                     .buttonStyle(SoftActionButtonStyle(tint: .blue))
                     .disabled(!enabled)
             }

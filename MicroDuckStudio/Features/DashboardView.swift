@@ -30,7 +30,7 @@ struct DashboardView: View {
                 onboardingCard
                 todoCard
                 aboutCard
-                RawJSONDisclosure(title: "完整 state（调试）", value: st.map { .object($0.raw) })
+                RawJSONDisclosure(title: L("完整 state（调试）"), value: st.map { .object($0.raw) })
             }
             .padding(16)
         }
@@ -39,15 +39,15 @@ struct DashboardView: View {
             _ = await client.refreshSession()
             await client.backfillLogs()
         }
-        .confirmationDialog("确认标记这一步？", isPresented: Binding(
+        .confirmationDialog(L("确认标记这一步？"), isPresented: Binding(
             get: { pendingMark != nil },
             set: { if !$0 { pendingMark = nil } }
         ), titleVisibility: .visible, presenting: pendingMark) { mark in
-            Button(mark.op == "skip" ? "仍然跳过" : "仍然标为已完成", role: mark.op == "skip" ? .destructive : nil) {
+            Button(mark.op == "skip" ? L("仍然跳过") : L("仍然标为已完成"), role: mark.op == "skip" ? .destructive : nil) {
                 Task { await sendMark(op: mark.op, step: mark.step, confirmed: true) }
                 pendingMark = nil
             }
-            Button("取消", role: .cancel) { pendingMark = nil }
+            Button(L("取消"), role: .cancel) { pendingMark = nil }
         } message: { mark in
             Text(mark.ask)
         }
@@ -80,12 +80,12 @@ struct DashboardView: View {
                                     .foregroundStyle(.white.opacity(0.82))
                             }
                             if let tilt = st.tiltDeg {
-                                Text("机身倾角 \(Format.fixed(tilt, 1, unit: "°"))")
+                                Text(L("机身倾角 %@", String(describing: Format.fixed(tilt, 1, unit: "°"))))
                                     .font(.caption2.monospacedDigit())
                                     .foregroundStyle(.white.opacity(0.82))
                             }
                         } else {
-                            Pill(text: client.connection.isOpen ? "等待状态…" : client.connection.label, color: .orange)
+                            Pill(text: client.connection.isOpen ? L("等待状态…") : client.connection.label, color: .orange)
                         }
                     }
                     Spacer()
@@ -98,7 +98,7 @@ struct DashboardView: View {
                             .padding(9)
                             .background(.white.opacity(0.16), in: Circle())
                     }
-                    .accessibilityLabel("回正 3D 视角")
+                    .accessibilityLabel(L("回正 3D 视角"))
                 }
                 Spacer()
                 HStack(spacing: 8) {
@@ -109,7 +109,7 @@ struct DashboardView: View {
                     }
                     Spacer()
                     if st?.startingLong == true {
-                        Label("启动偏久", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        Label(L("启动偏久"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                     }
                     if let hz = st?.loopHz {
                         Text("\(Format.fixed(hz, 1)) Hz").font(.caption2.monospacedDigit())
@@ -122,7 +122,7 @@ struct DashboardView: View {
             if client.connection != .open, st == nil {
                 VStack(spacing: 8) {
                     ProgressView().tint(.white)
-                    Text(client.connection == .connecting ? "正在连接鸭子…" : "还没收到实时状态")
+                    Text(client.connection == .connecting ? L("正在连接鸭子…") : L("还没收到实时状态"))
                         .font(.caption).foregroundStyle(.white.opacity(0.85))
                 }
             }
@@ -134,30 +134,30 @@ struct DashboardView: View {
 
     private func gravityText(_ g: [Double]) -> String {
         guard g.count == 3 else { return "" }
-        return String(format: "重力 %.2f, %.2f, %.2f", g[0], g[1], g[2])
+        return String(format: L("重力 %.2f, %.2f, %.2f"), g[0], g[1], g[2])
     }
 
     // MARK: - 快捷动作
 
     private var quickActions: some View {
-        StudioCard("常用操作", systemImage: "bolt.fill") {
+        StudioCard(L("常用操作"), systemImage: "bolt.fill") {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                ActionButton(title: "站起来", systemImage: "figure.stand", tint: .green,
+                ActionButton(title: L("站起来"), systemImage: "figure.stand", tint: .green,
                              busy: busyAction == "stand", disabled: busyAction != nil) {
-                    run("stand", label: "站起") { await client.padOp("stand", timeout: 25) }
+                    run("stand", label: L("站起")) { await client.padOp("stand", timeout: 25) }
                 }
-                ActionButton(title: "坐下", systemImage: "chair.lounge", tint: .blue,
+                ActionButton(title: L("坐下"), systemImage: "chair.lounge", tint: .blue,
                              busy: busyAction == "sit", disabled: busyAction != nil) {
-                    run("sit", label: "坐下") { await client.padOp("sit", timeout: 20) }
+                    run("sit", label: L("坐下")) { await client.padOp("sit", timeout: 20) }
                 }
-                ActionButton(title: "停止动作", systemImage: "stop.fill", tint: .orange,
+                ActionButton(title: L("停止动作"), systemImage: "stop.fill", tint: .orange,
                              busy: busyAction == "stop", disabled: busyAction != nil) {
-                    run("stop", label: "停止") { await client.padOp("stop", timeout: 5) }
+                    run("stop", label: L("停止")) { await client.padOp("stop", timeout: 5) }
                 }
-                ActionButton(title: st?.autonomous == true ? "暂停自主" : "开始自主", systemImage: "sparkles",
+                ActionButton(title: st?.autonomous == true ? L("暂停自主") : L("开始自主"), systemImage: "sparkles",
                              tint: .purple, busy: busyAction == "auto", disabled: busyAction != nil) {
                     let target = !(st?.autonomous ?? false)
-                    run("auto", label: target ? "开始自主" : "暂停自主") { await client.autonomous(target) }
+                    run("auto", label: target ? L("开始自主") : L("暂停自主")) { await client.autonomous(target) }
                 }
             }
         }
@@ -178,28 +178,28 @@ struct DashboardView: View {
     private var telemetryGrid: some View {
         let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
         return LazyVGrid(columns: columns, spacing: 10) {
-            TelemetryTile(title: "姿势", value: st?.posture.label ?? "—",
-                          detail: st.map { "\($0.mode) · \($0.phase)" } ?? "没有状态",
+            TelemetryTile(title: L("姿势"), value: st?.posture.label ?? "—",
+                          detail: st.map { "\($0.mode) · \($0.phase)" } ?? L("没有状态"),
                           systemImage: st?.posture.symbol ?? "circle", tint: st?.posture.tint ?? .secondary)
-            TelemetryTile(title: "电池", value: batteryValue,
+            TelemetryTile(title: L("电池"), value: batteryValue,
                           detail: batteryDetail, systemImage: "battery.75percent", tint: batteryTint)
-            TelemetryTile(title: "舵机", value: servoValue,
-                          detail: st?.hottestServo.map { "最热 \($0)" } ?? "—",
+            TelemetryTile(title: L("舵机"), value: servoValue,
+                          detail: st?.hottestServo.map { L("最热 %@", String(describing: $0)) } ?? "—",
                           systemImage: "slider.horizontal.3", tint: (st?.servosOnline ?? 0) > 0 ? .green : .secondary)
             TelemetryTile(title: "IMU", value: st?.imuStatusLabel ?? "—",
-                          detail: st?.imuSource.map { "来源 \($0)" } ?? "—",
+                          detail: st?.imuSource.map { L("来源 %@", String(describing: $0)) } ?? "—",
                           systemImage: "gyroscope", tint: st?.imuStatus == "ok" ? .green : .orange)
-            TelemetryTile(title: "控制循环", value: st?.loopHz.map { "\(Format.fixed($0, 1)) Hz" } ?? "—",
-                          detail: st?.loopMissed.map { "错过 \($0) 拍" } ?? "—",
+            TelemetryTile(title: L("控制循环"), value: st?.loopHz.map { "\(Format.fixed($0, 1)) Hz" } ?? "—",
+                          detail: st?.loopMissed.map { L("错过 %@ 拍", String(describing: $0)) } ?? "—",
                           systemImage: "waveform.path.ecg", tint: .blue)
-            TelemetryTile(title: "手柄 / 遥控", value: st?.padConnected == true ? (st?.padName ?? "已连接") : (client.pad?.mode ?? "未连接"),
+            TelemetryTile(title: L("手柄 / 遥控"), value: st?.padConnected == true ? (st?.padName ?? L("已连接")) : (client.pad?.mode ?? L("未连接")),
                           detail: st?.padDriver ?? client.pad?.motionState ?? "—",
                           systemImage: "gamecontroller", tint: st?.padConnected == true ? .green : .secondary)
             TelemetryTile(title: "CPU", value: st?.cpuTemp.map { Format.fixed($0, 1, unit: "°C") } ?? "—",
-                          detail: st?.cpuLimited == true ? "已限频" : (st?.cpuThrottled == true ? "过热降频" : "正常"),
+                          detail: st?.cpuLimited == true ? L("已限频") : (st?.cpuThrottled == true ? L("过热降频") : L("正常")),
                           systemImage: "cpu", tint: st?.cpuHot == true ? .red : .teal)
-            TelemetryTile(title: "网络", value: netSummary,
-                          detail: st?.netKnown == true ? "net.known" : "还没读到",
+            TelemetryTile(title: L("网络"), value: netSummary,
+                          detail: st?.netKnown == true ? "net.known" : L("还没读到"),
                           systemImage: "wifi", tint: st?.netKnown == true ? .indigo : .secondary)
         }
     }
@@ -233,7 +233,7 @@ struct DashboardView: View {
     private var netSummary: String {
         guard let net = st?.net, st?.netKnown == true else { return "—" }
         if let ssid = net.text("ssid") { return ssid }
-        return net.text("mode") ?? "已连接"
+        return net.text("mode") ?? L("已连接")
     }
 
     // MARK: - 上手清单
@@ -242,15 +242,15 @@ struct DashboardView: View {
     private var onboardingCard: some View {
         if let onboarding = st?.onboarding {
             let rows = onboarding.rows
-            StudioCard("上手清单", systemImage: "checklist") {
+            StudioCard(L("上手清单"), systemImage: "checklist") {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: onboarding.headerOK ? "checkmark.seal.fill" : "info.circle.fill")
                         .foregroundStyle(onboarding.headerOK ? .green : .orange)
-                    Text(onboarding.headerText.isEmpty ? "准备情况" : onboarding.headerText)
+                    Text(onboarding.headerText.isEmpty ? L("准备情况") : onboarding.headerText)
                         .font(.subheadline.weight(.semibold))
                     Spacer()
                     if onboarding.allDone && onboarding.headerOK {
-                        Pill(text: "全部完成", color: .green, systemImage: "checkmark")
+                        Pill(text: L("全部完成"), color: .green, systemImage: "checkmark")
                     }
                 }
 
@@ -268,11 +268,11 @@ struct DashboardView: View {
                     NavigationLink {
                         CalibrationView()
                     } label: {
-                        Label("去标定 / 写进主程序", systemImage: "wrench.and.screwdriver.fill")
+                        Label(L("去标定 / 写进主程序"), systemImage: "wrench.and.screwdriver.fill")
                     }
                     .buttonStyle(SoftActionButtonStyle(tint: .blue))
                     if onboarding.allDone && onboarding.headerOK {
-                        Button(onboardingExpanded ? "收起" : "展开 6 步") { onboardingExpanded.toggle() }
+                        Button(onboardingExpanded ? L("收起") : L("展开 6 步")) { onboardingExpanded.toggle() }
                             .buttonStyle(SoftActionButtonStyle(tint: .secondary))
                     }
                 }
@@ -295,15 +295,15 @@ struct DashboardView: View {
             if row.state != "ok" || row.marked != nil {
                 HStack(spacing: 6) {
                     if let marked = row.marked {
-                        Button(marked == "skip" ? "取消跳过" : "取消已完成") {
+                        Button(marked == "skip" ? L("取消跳过") : L("取消已完成")) {
                             let op = marked == "skip" ? "unskip" : "undone"
                             Task { await sendMark(op: op, step: row.id, confirmed: true) }
                         }
                         .buttonStyle(SoftActionButtonStyle(tint: .orange))
                     } else {
-                        Button("已完成") { requestMark(row, kind: "done") }
+                        Button(L("已完成")) { requestMark(row, kind: "done") }
                             .buttonStyle(SoftActionButtonStyle(tint: .green))
-                        Button("跳过") { requestMark(row, kind: "skip") }
+                        Button(L("跳过")) { requestMark(row, kind: "skip") }
                             .buttonStyle(SoftActionButtonStyle(tint: .secondary))
                     }
                 }
@@ -334,7 +334,7 @@ struct DashboardView: View {
     private var todoCard: some View {
         let todos = st?.todo ?? []
         if !todos.isEmpty {
-            StudioCard("需要注意", systemImage: "exclamationmark.triangle.fill") {
+            StudioCard(L("需要注意"), systemImage: "exclamationmark.triangle.fill") {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(todos) { item in
                         HStack(alignment: .top, spacing: 8) {
@@ -355,20 +355,20 @@ struct DashboardView: View {
     // MARK: - 关于 / 连接
 
     private var aboutCard: some View {
-        StudioCard("这台鸭子", systemImage: "info.circle") {
-            InfoRow(label: "服务器", value: client.serverURLString, systemImage: "network")
-            InfoRow(label: "Studio 版本", value: client.serverVersion.isEmpty ? "—" : client.serverVersion, systemImage: "shippingbox")
-            InfoRow(label: "主程序", value: st?.build ?? "—", systemImage: "cpu")
-            InfoRow(label: "3D 模型", value: DuckModelStore.summary, systemImage: "cube.transparent")
+        StudioCard(L("这台鸭子"), systemImage: "info.circle") {
+            InfoRow(label: L("服务器"), value: client.serverURLString, systemImage: "network")
+            InfoRow(label: L("Studio 版本"), value: client.serverVersion.isEmpty ? "—" : client.serverVersion, systemImage: "shippingbox")
+            InfoRow(label: L("主程序"), value: st?.build ?? "—", systemImage: "cpu")
+            InfoRow(label: L("3D 模型"), value: DuckModelStore.summary, systemImage: "cube.transparent")
             if let modelMessage {
                 InlineMessage(text: modelMessage, isError: !modelMessageOK)
             }
             HStack(spacing: 8) {
-                ActionButton(title: "同步模型", systemImage: "arrow.down.circle.fill", tint: .blue,
+                ActionButton(title: L("同步模型"), systemImage: "arrow.down.circle.fill", tint: .blue,
                              busy: modelBusy, disabled: modelBusy || client.connection != .open || client.demoMode) {
                     syncModel()
                 }
-                ActionButton(title: "恢复内置", systemImage: "arrow.uturn.backward", tint: .orange,
+                ActionButton(title: L("恢复内置"), systemImage: "arrow.uturn.backward", tint: .orange,
                              disabled: modelBusy) {
                     restoreModel()
                 }
@@ -376,7 +376,7 @@ struct DashboardView: View {
             NavigationLink {
                 LogsDiagnosticsView()
             } label: {
-                Label("日志与诊断", systemImage: "doc.text.magnifyingglass")
+                Label(L("日志与诊断"), systemImage: "doc.text.magnifyingglass")
             }
             .buttonStyle(SoftActionButtonStyle(tint: .blue))
         }
@@ -391,11 +391,11 @@ struct DashboardView: View {
             modelBusy = false
             if let err {
                 modelMessageOK = false
-                modelMessage = "同步失败：\(err)"
+                modelMessage = L("同步失败：%@", String(describing: err))
             } else {
                 modelMessageOK = true
-                modelMessage = "已从 Studio 同步并启用当前 3D 模型（\(DuckModelStore.summary)）。"
-                client.notify("3D 模型已更新")
+                modelMessage = L("已从 Studio 同步并启用当前 3D 模型（%@）。", String(describing: DuckModelStore.summary))
+                client.notify(L("3D 模型已更新"))
             }
         }
     }
@@ -404,8 +404,8 @@ struct DashboardView: View {
         guard !modelBusy else { return }
         client.restoreBundledModel()
         modelMessageOK = true
-        modelMessage = "已清除 Studio 模型缓存，恢复使用 App 内置官方模型。"
-        client.notify("已恢复内置 3D 模型")
+        modelMessage = L("已清除 Studio 模型缓存，恢复使用 App 内置官方模型。")
+        client.notify(L("已恢复内置 3D 模型"))
     }
 
 }

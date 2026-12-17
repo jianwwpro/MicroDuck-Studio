@@ -18,14 +18,14 @@ struct PadKeysView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Banner(kind: .warn, text: "改键 / 按键测试会接管手柄按键",
-                       detail: "按键测试开启时按手柄上的键不会让鸭子动（Select 仍会卸力），但手柄仍可能被用于其它操作；请在鸭子站好、周围无障碍时测试。页面关闭时会自动关闭测试。")
+                Banner(kind: .warn, text: L("改键 / 按键测试会接管手柄按键"),
+                       detail: L("按键测试开启时按手柄上的键不会让鸭子动（Select 仍会卸力），但手柄仍可能被用于其它操作；请在鸭子站好、周围无障碍时测试。页面关闭时会自动关闭测试。"))
                 statusCard
                 configCard
                 pressedCard
-                RawCommandCard(title: "按键设置原始请求（/api/pad-keys）",
-                               hint: "支持 {op:\"test\", on:true|false}、{op:\"save\", config:<配置对象或 null>}、{op:\"default\"}。",
-                               buttonTitle: "发送 /api/pad-keys", text: $rawArgs) { json in
+                RawCommandCard(title: L("按键设置原始请求（/api/pad-keys）"),
+                               hint: L("支持 {op:\"test\", on:true|false}、{op:\"save\", config:<配置对象或 null>}、{op:\"default\"}。"),
+                               buttonTitle: L("发送 /api/pad-keys"), text: $rawArgs) { json in
                     let resp = await client.post("/api/pad-keys", body: json, timeout: 20)
                     if resp.ok, let data = resp.json["data"]?.objectValue {
                         await MainActor.run {
@@ -34,11 +34,11 @@ struct PadKeysView: View {
                         }
                     }
                     if resp.ok {
-                        return CommandResult(ok: true, reason: "按键设置请求已完成", error: nil, data: resp.data, raw: resp.json)
+                        return CommandResult(ok: true, reason: L("按键设置请求已完成"), error: nil, data: resp.data, raw: resp.json)
                     }
                     return CommandResult(ok: false, reason: resp.error, error: resp.error, data: nil, raw: resp.json)
                 }
-                RawJSONDisclosure(title: "按键设置完整快照", value: view.map { .object($0) })
+                RawJSONDisclosure(title: L("按键设置完整快照"), value: view.map { .object($0) })
             }
             .padding(16)
         }
@@ -58,36 +58,36 @@ struct PadKeysView: View {
     // MARK: - 状态
 
     private var statusCard: some View {
-        StudioCard("按键设置状态", systemImage: "keyboard.fill", trailing: AnyView(
+        StudioCard(L("按键设置状态"), systemImage: "keyboard.fill", trailing: AnyView(
             Button { Task { await load() } } label: { Image(systemName: "arrow.clockwise") }
                 .disabled(loading)
         )) {
-            if loading && view == nil { CenteredProgress(text: "正在读取按键设置…") }
+            if loading && view == nil { CenteredProgress(text: L("正在读取按键设置…")) }
             if let loadError { InlineMessage(text: loadError) }
             if let message { Banner(kind: messageOK ? .ok : .error, text: message) }
             if let v = view {
-                InfoRow(label: "后端支持", value: v.flag("supported") ? "可用" : "不可用", systemImage: "checkmark.shield")
-                InfoRow(label: "多键功能", value: v.flag("multi_key") ? "支持" : "旧版（会整理重复绑定）", systemImage: "square.stack.3d.up")
+                InfoRow(label: L("后端支持"), value: v.flag("supported") ? L("可用") : L("不可用"), systemImage: "checkmark.shield")
+                InfoRow(label: L("多键功能"), value: v.flag("multi_key") ? L("支持") : L("旧版（会整理重复绑定）"), systemImage: "square.stack.3d.up")
                 if let source = v.dict("effective").text("source") {
-                    InfoRow(label: "生效来源", value: source, systemImage: "doc.text")
+                    InfoRow(label: L("生效来源"), value: source, systemImage: "doc.text")
                 }
                 if let path = v.dict("file").text("path") {
-                    InfoRow(label: "设置文件", value: path, systemImage: "folder", monospaced: true)
+                    InfoRow(label: L("设置文件"), value: path, systemImage: "folder", monospaced: true)
                 }
                 HStack(spacing: 8) {
-                    ActionButton(title: testing ? "关闭按键测试" : "开启按键测试",
+                    ActionButton(title: testing ? L("关闭按键测试") : L("开启按键测试"),
                                  systemImage: testing ? "stop.circle.fill" : "record.circle",
                                  tint: testing ? .orange : .green, busy: busyKey == "test",
                                  disabled: busyKey != nil) {
                         setTest(!testing)
                     }
-                    ActionButton(title: "恢复出厂默认", systemImage: "arrow.counterclockwise", tint: .red,
+                    ActionButton(title: L("恢复出厂默认"), systemImage: "arrow.counterclockwise", tint: .red,
                                  busy: busyKey == "default", disabled: busyKey != nil) {
                         restoreDefault()
                     }
                 }
             } else if !loading {
-                EmptyHint(text: client.connection.isOpen ? "读不到按键设置（台架模式可能没有此功能）" : "还没连上 Studio", systemImage: "keyboard")
+                EmptyHint(text: client.connection.isOpen ? L("读不到按键设置（台架模式可能没有此功能）") : L("还没连上 Studio"), systemImage: "keyboard")
             }
         }
     }
@@ -95,11 +95,11 @@ struct PadKeysView: View {
     // MARK: - 配置编辑
 
     private var configCard: some View {
-        StudioCard("按键映射配置（JSON）", systemImage: "square.and.pencil") {
+        StudioCard(L("按键映射配置（JSON）"), systemImage: "square.and.pencil") {
             if let v = view {
                 let effective = v.dict("effective")["config"]?.objectValue ?? v.dict("file")["config"]?.objectValue
                 if let effective {
-                    RawJSONDisclosure(title: "当前生效配置", value: .object(effective))
+                    RawJSONDisclosure(title: L("当前生效配置"), value: .object(effective))
                 }
                 TextEditor(text: $configText)
                     .font(.system(size: 12, design: .monospaced))
@@ -109,23 +109,23 @@ struct PadKeysView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                 HStack(spacing: 8) {
-                    ActionButton(title: "从当前配置重新载入", systemImage: "arrow.down.doc", tint: .blue,
+                    ActionButton(title: L("从当前配置重新载入"), systemImage: "arrow.down.doc", tint: .blue,
                                  disabled: busyKey != nil || !testing) {
                         applyConfigText(view ?? [:])
                         messageOK = true
-                        message = "已重新载入当前配置"
+                        message = L("已重新载入当前配置")
                     }
-                    ActionButton(title: "保存配置", systemImage: "square.and.arrow.down.fill", tint: .green, prominent: true,
+                    ActionButton(title: L("保存配置"), systemImage: "square.and.arrow.down.fill", tint: .green, prominent: true,
                                  busy: busyKey == "save", disabled: busyKey != nil) {
                         saveConfig()
                     }
                 }
-                Button("清空保存的配置（回到出厂默认）") { saveConfigNull() }
+                Button(L("清空保存的配置（回到出厂默认）")) { saveConfigNull() }
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.red)
                     .disabled(busyKey != nil)
             } else {
-                Text("等待按键设置…").foregroundStyle(.secondary)
+                Text(L("等待按键设置…")).foregroundStyle(.secondary)
             }
         }
     }
@@ -133,25 +133,25 @@ struct PadKeysView: View {
     // MARK: - 实时按键
 
     private var pressedCard: some View {
-        StudioCard("手柄实时按键", systemImage: "gamecontroller.fill") {
+        StudioCard(L("手柄实时按键"), systemImage: "gamecontroller.fill") {
             if let pad = client.pad {
                 let buttons = pad.buttons
                 let axes = pad.axes
                 if buttons.isEmpty && axes.isEmpty {
-                    Text("暂无手柄实时数据").foregroundStyle(.secondary)
+                    Text(L("暂无手柄实时数据")).foregroundStyle(.secondary)
                 } else {
                     let pressed = buttons.filter { $0.value.truthy }.keys.sorted()
-                    InfoRow(label: "按下的键", value: pressed.isEmpty ? "无" : pressed.joined(separator: "、"), systemImage: "button.horizontal.top.press")
+                    InfoRow(label: L("按下的键"), value: pressed.isEmpty ? L("无") : pressed.joined(separator: "、"), systemImage: "button.horizontal.top.press")
                     if !axes.isEmpty {
-                        JSONFieldsView(object: axes, title: "摇杆轴")
+                        JSONFieldsView(object: axes, title: L("摇杆轴"))
                     }
-                    RawJSONDisclosure(title: "手柄 live 原始数据", value: .object(pad.raw))
+                    RawJSONDisclosure(title: L("手柄 live 原始数据"), value: .object(pad.raw))
                 }
                 if let name = pad.deviceName {
-                    InfoRow(label: "手柄", value: name, systemImage: "gamecontroller")
+                    InfoRow(label: L("手柄"), value: name, systemImage: "gamecontroller")
                 }
             } else {
-                Text("等待手柄数据…").foregroundStyle(.secondary)
+                Text(L("等待手柄数据…")).foregroundStyle(.secondary)
             }
         }
     }
@@ -171,7 +171,7 @@ struct PadKeysView: View {
                 configLoaded = true
             }
         } else if view == nil {
-            loadError = resp.error ?? "读不到按键设置"
+            loadError = resp.error ?? L("读不到按键设置")
         }
     }
 
@@ -214,10 +214,10 @@ struct PadKeysView: View {
                 testing = on
                 if let data = resp.json["data"]?.objectValue { view = data }
                 messageOK = true
-                message = on ? "按键测试已开启（鸭子不会响应动作用键）" : "按键测试已关闭"
+                message = on ? L("按键测试已开启（鸭子不会响应动作用键）") : L("按键测试已关闭")
             } else {
                 messageOK = false
-                message = resp.error ?? "按键测试切换失败"
+                message = resp.error ?? L("按键测试切换失败")
             }
         }
     }
@@ -233,10 +233,10 @@ struct PadKeysView: View {
                 view = data
                 applyConfigText(data)
                 messageOK = true
-                message = (resp.json["applied"]?.truthy ?? false) ? "已恢复出厂默认，手柄已应用" : "已恢复出厂默认，等手柄服务读到（1 秒内）"
+                message = (resp.json["applied"]?.truthy ?? false) ? L("已恢复出厂默认，手柄已应用") : L("已恢复出厂默认，等手柄服务读到（1 秒内）")
             } else {
                 messageOK = false
-                message = "没恢复成：\(resp.error ?? "后端拒绝")"
+                message = L("没恢复成：%@", String(describing: resp.error ?? L("后端拒绝")))
             }
         }
     }
@@ -246,7 +246,7 @@ struct PadKeysView: View {
         let parsed = JSONValue.parse(configText)
         guard let obj = parsed.objectValue else {
             messageOK = false
-            message = "配置不是有效的 JSON 对象"
+            message = L("配置不是有效的 JSON 对象")
             return
         }
         busyKey = "save"
@@ -258,10 +258,10 @@ struct PadKeysView: View {
                 view = data
                 applyConfigText(data)
                 messageOK = true
-                message = "配置已保存" + ((resp.json["applied"]?.truthy ?? false) ? "，手柄已经按新的走" : "，等手柄服务读到（1 秒内）")
+                message = L("配置已保存") + ((resp.json["applied"]?.truthy ?? false) ? L("，手柄已经按新的走") : L("，等手柄服务读到（1 秒内）"))
             } else {
                 messageOK = false
-                message = "没存成：\(resp.error ?? "后端拒绝")"
+                message = L("没存成：%@", String(describing: resp.error ?? L("后端拒绝")))
             }
         }
     }
@@ -277,10 +277,10 @@ struct PadKeysView: View {
                 view = data
                 applyConfigText(data)
                 messageOK = true
-                message = "已清空保存的配置，恢复到出厂映射"
+                message = L("已清空保存的配置，恢复到出厂映射")
             } else {
                 messageOK = false
-                message = "没清成：\(resp.error ?? "后端拒绝")"
+                message = L("没清成：%@", String(describing: resp.error ?? L("后端拒绝")))
             }
         }
     }

@@ -401,10 +401,10 @@ enum DuckModelStore {
     static var hasCachedModel: Bool { cachedFiles() != nil }
 
     static var summary: String {
-        guard let cached = cachedFiles() else { return "App 内置官方模型" }
+        guard let cached = cachedFiles() else { return L("App 内置官方模型") }
         let attrs = try? FileManager.default.attributesOfItem(atPath: cached.bin.path)
         let bytes = (attrs?[.size] as? NSNumber)?.intValue ?? 0
-        return String(format: "Studio 同步模型（%.1f MB）", Double(bytes) / 1024.0 / 1024.0)
+        return String(format: L("Studio 同步模型（%.1f MB）"), Double(bytes) / 1024.0 / 1024.0)
     }
 }
 

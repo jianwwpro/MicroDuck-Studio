@@ -20,11 +20,11 @@ struct TuneView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Banner(kind: .info, text: "调参卡（当前为只读展示）")
+                Banner(kind: .info, text: L("调参卡（当前为只读展示）"))
                 liveCard
                 capCard
                 bodyCard
-                RawJSONDisclosure(title: "完整 tune 快照", value: tune.map { .object($0.raw) })
+                RawJSONDisclosure(title: L("完整 tune 快照"), value: tune.map { .object($0.raw) })
             }
             .padding(16)
         }
@@ -39,41 +39,41 @@ struct TuneView: View {
     // MARK: - 当前状态
 
     private var liveCard: some View {
-        StudioCard("当前调参状态", systemImage: "dial.medium.fill", trailing: AnyView(
-            Pill(text: tune?.ready == true ? "已读到" : "等待调参快照", color: tune?.ready == true ? .green : .orange)
+        StudioCard(L("当前调参状态"), systemImage: "dial.medium.fill", trailing: AnyView(
+            Pill(text: tune?.ready == true ? L("已读到") : L("等待调参快照"), color: tune?.ready == true ? .green : .orange)
         )) {
             if let tune {
-                InfoRow(label: "读取文件", value: tune.ready ? "已读到本机调参文件" : "未读到", systemImage: "folder")
+                InfoRow(label: L("读取文件"), value: tune.ready ? L("已读到本机调参文件") : L("未读到"), systemImage: "folder")
                 let run = tune.run
                 if !run.isEmpty {
-                    InfoRow(label: "阶段", value: run.text("phase") ?? run.text("word") ?? "—", systemImage: "waveform.path.ecg")
+                    InfoRow(label: L("阶段"), value: run.text("phase") ?? run.text("word") ?? "—", systemImage: "waveform.path.ecg")
                 }
                 let cap = tune.cap
-                InfoRow(label: "can_edit", value: cap.flag("can_edit") ? "可修改" : "只读", systemImage: "lock")
+                InfoRow(label: "can_edit", value: cap.flag("can_edit") ? L("可修改") : L("只读"), systemImage: "lock")
                 if let build = cap.text("build"), !build.isEmpty {
-                    InfoRow(label: "主程序 build", value: build, systemImage: "shippingbox")
+                    InfoRow(label: L("主程序 build"), value: build, systemImage: "shippingbox")
                 }
                 if !tune.feel.isEmpty {
-                    JSONFieldsView(object: tune.feel, title: "手感 / 行走指标")
+                    JSONFieldsView(object: tune.feel, title: L("手感 / 行走指标"))
                 }
                 if !tune.run.isEmpty {
-                    JSONFieldsView(object: tune.run, title: "运行状态")
+                    JSONFieldsView(object: tune.run, title: L("运行状态"))
                 }
                 if !tune.models.isEmpty {
-                    RawJSONDisclosure(title: "模型槽位（models）", value: .array(tune.models))
+                    RawJSONDisclosure(title: L("模型槽位（models）"), value: .array(tune.models))
                 }
             } else {
-                EmptyHint(text: client.connection.isOpen ? "等待调参快照（tune）…" : "还没连上 Studio", systemImage: "dial.medium")
+                EmptyHint(text: client.connection.isOpen ? L("等待调参快照（tune）…") : L("还没连上 Studio"), systemImage: "dial.medium")
             }
         }
     }
 
     private var capCard: some View {
-        StudioCard("可修改性", systemImage: "lock.fill") {
+        StudioCard(L("可修改性"), systemImage: "lock.fill") {
             if let cap = tune?.cap, !cap.isEmpty {
                 JSONFieldsView(object: cap)
                 if !cap.flag("can_edit") {
-                    Banner(kind: .warn, text: "当前为只读模式")
+                    Banner(kind: .warn, text: L("当前为只读模式"))
                 }
             }
         }
@@ -82,26 +82,26 @@ struct TuneView: View {
     // MARK: - 重量
 
     private var bodyCard: some View {
-        StudioCard("机器档案：重量（克）", systemImage: "scalemass.fill") {
+        StudioCard(L("机器档案：重量（克）"), systemImage: "scalemass.fill") {
             if let error { InlineMessage(text: error) }
             if let bodySavedAt {
-                Banner(kind: .ok, text: "上次保存：\(bodySavedAt)")
+                Banner(kind: .ok, text: L("上次保存：%@", String(describing: bodySavedAt)))
             }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                LabeledTextField(label: "整机 total_g", text: $totalG, placeholder: "克", keyboard: .decimalPad)
-                LabeledTextField(label: "躯干 trunk_g", text: $trunkG, placeholder: "克", keyboard: .decimalPad)
-                LabeledTextField(label: "头 head_g", text: $headG, placeholder: "克", keyboard: .decimalPad)
-                LabeledTextField(label: "左腿 leg_left_g", text: $legLeftG, placeholder: "克", keyboard: .decimalPad)
-                LabeledTextField(label: "右腿 leg_right_g", text: $legRightG, placeholder: "克", keyboard: .decimalPad)
+                LabeledTextField(label: L("整机 total_g"), text: $totalG, placeholder: L("克"), keyboard: .decimalPad)
+                LabeledTextField(label: L("躯干 trunk_g"), text: $trunkG, placeholder: L("克"), keyboard: .decimalPad)
+                LabeledTextField(label: L("头 head_g"), text: $headG, placeholder: L("克"), keyboard: .decimalPad)
+                LabeledTextField(label: L("左腿 leg_left_g"), text: $legLeftG, placeholder: L("克"), keyboard: .decimalPad)
+                LabeledTextField(label: L("右腿 leg_right_g"), text: $legRightG, placeholder: L("克"), keyboard: .decimalPad)
             }
-            LabeledTextField(label: "脚底材料 foot", text: $foot, placeholder: "例如 PLA / 硅胶")
-            LabeledTextField(label: "备注 note", text: $note, placeholder: "最多 200 字")
+            LabeledTextField(label: L("脚底材料 foot"), text: $foot, placeholder: L("例如 PLA / 硅胶"))
+            LabeledTextField(label: L("备注 note"), text: $note, placeholder: L("最多 200 字"))
             HStack(spacing: 8) {
-                ActionButton(title: "读取已保存重量", systemImage: "arrow.down.doc.fill", tint: .blue,
+                ActionButton(title: L("读取已保存重量"), systemImage: "arrow.down.doc.fill", tint: .blue,
                              busy: loadingBody, disabled: loadingBody || savingBody) {
                     Task { await loadBody() }
                 }
-                ActionButton(title: "保存重量到 Studio", systemImage: "square.and.arrow.down.fill", tint: .green, prominent: true,
+                ActionButton(title: L("保存重量到 Studio"), systemImage: "square.and.arrow.down.fill", tint: .green, prominent: true,
                              busy: savingBody, disabled: savingBody || loadingBody) {
                     Task { await saveBody() }
                 }
@@ -118,7 +118,7 @@ struct TuneView: View {
         let result = await client.cmd("tune.op", ["op": "body"], timeout: 10)
         loadingBody = false
         guard result.ok else {
-            if !result.message.contains("超时") { error = result.message }
+            if !result.message.contains(L("超时")) { error = result.message }
             return
         }
         let b = result.data?.objectValue ?? [:]
@@ -147,8 +147,8 @@ struct TuneView: View {
         let result = await client.cmd("tune.op", ["op": "save_body", "body": .object(body)], timeout: 12)
         savingBody = false
         if result.ok {
-            if let data = result.data?.objectValue { bodySavedAt = data.text("at") ?? "刚刚" }
-            client.notify("重量已保存到 Studio")
+            if let data = result.data?.objectValue { bodySavedAt = data.text("at") ?? L("刚刚") }
+            client.notify(L("重量已保存到 Studio"))
         } else {
             error = result.message
             client.notifyResult(result)

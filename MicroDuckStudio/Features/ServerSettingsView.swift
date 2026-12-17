@@ -45,7 +45,7 @@ struct ServerSettingsView: View {
                 LanScanPanel { studio in
                     serverText = studio.address
                     serverMessageOK = true
-                    serverMessage = "已发现 \(studio.endpoint)，点「保存并重连」使用"
+                    serverMessage = L("已发现 %@，点「保存并重连」使用", String(describing: studio.endpoint))
                 }
                 passwordCard
                 maintenanceCard
@@ -65,31 +65,31 @@ struct ServerSettingsView: View {
         .onChange(of: client.serverURLString) { _, newValue in
             if !syncedServer { serverText = newValue }
         }
-        .confirmationDialog("清除网页登录密码？", isPresented: $showClearPasswordConfirm, titleVisibility: .visible) {
-            Button("清除密码", role: .destructive) { Task { await clearPassword() } }
-            Button("取消", role: .cancel) {}
+        .confirmationDialog(L("清除网页登录密码？"), isPresented: $showClearPasswordConfirm, titleVisibility: .visible) {
+            Button(L("清除密码"), role: .destructive) { Task { await clearPassword() } }
+            Button(L("取消"), role: .cancel) {}
         } message: {
-            Text("清除后所有设备都需要重新进入无密码模式；SSH、AI 与软件更新等能力会因缺少网页密码而不可用，直到重新设置。")
+            Text(L("清除后所有设备都需要重新进入无密码模式；SSH、AI 与软件更新等能力会因缺少网页密码而不可用，直到重新设置。"))
         }
-        .confirmationDialog("退出登录？", isPresented: $showLogoutConfirm, titleVisibility: .visible) {
-            Button("退出登录", role: .destructive) {
+        .confirmationDialog(L("退出登录？"), isPresented: $showLogoutConfirm, titleVisibility: .visible) {
+            Button(L("退出登录"), role: .destructive) {
                 Task { await client.logout() }
             }
-            Button("取消", role: .cancel) {}
+            Button(L("取消"), role: .cancel) {}
         } message: {
-            Text("只退出当前手机的网页会话，不会停止鸭子，也不会修改任何设置。")
+            Text(L("只退出当前手机的网页会话，不会停止鸭子，也不会修改任何设置。"))
         }
-        .confirmationDialog("确认恢复备份配置？", isPresented: $showRestoreConfirm, titleVisibility: .visible) {
-            Button("恢复并重启相关服务", role: .destructive) { Task { await runRestore() } }
-            Button("取消", role: .cancel) {}
+        .confirmationDialog(L("确认恢复备份配置？"), isPresented: $showRestoreConfirm, titleVisibility: .visible) {
+            Button(L("恢复并重启相关服务"), role: .destructive) { Task { await runRestore() } }
+            Button(L("取消"), role: .cancel) {}
         } message: {
-            Text("系统会先备份当前配置，再恢复所列配置并重启相关服务；恢复期间连接会断开。请先扶稳鸭子并卸力。")
+            Text(L("系统会先备份当前配置，再恢复所列配置并重启相关服务；恢复期间连接会断开。请先扶稳鸭子并卸力。"))
         }
-        .confirmationDialog("确定安全关机？", isPresented: $showShutdownConfirm, titleVisibility: .visible) {
-            Button("安全关机", role: .destructive) { Task { await shutdown() } }
-            Button("取消", role: .cancel) {}
+        .confirmationDialog(L("确定安全关机？"), isPresented: $showShutdownConfirm, titleVisibility: .visible) {
+            Button(L("安全关机"), role: .destructive) { Task { await shutdown() } }
+            Button(L("取消"), role: .cancel) {}
         } message: {
-            Text("请先将鸭子放稳或扶住，关机会卸力。收到确认后请等待至少 20 秒、确认设备停止运行后再断电。")
+            Text(L("请先将鸭子放稳或扶住，关机会卸力。收到确认后请等待至少 20 秒、确认设备停止运行后再断电。"))
         }
         .fileImporter(isPresented: $showRestorePicker, allowedContentTypes: [.item]) { result in
             handleRestorePick(result)
@@ -99,21 +99,21 @@ struct ServerSettingsView: View {
     // MARK: - 服务器地址
 
     private var serverCard: some View {
-        StudioCard("服务器地址", systemImage: "network") {
+        StudioCard(L("服务器地址"), systemImage: "network") {
             if let serverMessage { Banner(kind: serverMessageOK ? .ok : .error, text: serverMessage) }
-            LabeledTextField(label: "Studio 地址", text: $serverText, placeholder: "http://10.42.0.1:8000", keyboard: .URL)
+            LabeledTextField(label: L("Studio 地址"), text: $serverText, placeholder: "http://10.42.0.1:8000", keyboard: .URL)
                 .disabled(serverBusy || serverBusy)
             HStack(spacing: 8) {
-                ActionButton(title: "保存地址", systemImage: "square.and.arrow.down", tint: .blue,
+                ActionButton(title: L("保存地址"), systemImage: "square.and.arrow.down", tint: .blue,
                              busy: serverBusy, disabled: serverBusy) {
                     saveServer(connect: false)
                 }
-                ActionButton(title: "保存并重连", systemImage: "arrow.clockwise", tint: .green, prominent: true,
+                ActionButton(title: L("保存并重连"), systemImage: "arrow.clockwise", tint: .green, prominent: true,
                              busy: serverBusy, disabled: serverBusy) {
                     saveServer(connect: true)
                 }
             }
-            ActionButton(title: "退出当前登录", systemImage: "rectangle.portrait.and.arrow.right", tint: .red,
+            ActionButton(title: L("退出当前登录"), systemImage: "rectangle.portrait.and.arrow.right", tint: .red,
                          disabled: serverBusy || client.session == nil) {
                 showLogoutConfirm = true
             }
@@ -124,7 +124,7 @@ struct ServerSettingsView: View {
         guard !serverBusy else { return }
         guard StudioClient.normalizeServer(serverText) != nil else {
             serverMessageOK = false
-            serverMessage = "地址格式不对，例如 http://10.42.0.1:8000"
+            serverMessage = L("地址格式不对，例如 http://10.42.0.1:8000")
             return
         }
         serverMessage = nil
@@ -137,36 +137,36 @@ struct ServerSettingsView: View {
                 await client.connectToServer()
                 serverBusy = false
                 serverMessageOK = client.connection.isOpen
-                serverMessage = client.connection.isOpen ? "已保存并重连 Studio" : (client.connection == .auth ? "已连接但需要登录" : (client.lastError ?? "重连失败"))
+                serverMessage = client.connection.isOpen ? L("已保存并重连 Studio") : (client.connection == .auth ? L("已连接但需要登录") : (client.lastError ?? L("重连失败")))
             }
         } else {
             serverBusy = false
             serverMessageOK = true
-            serverMessage = "服务器地址已保存（下次连接或重连时生效）"
+            serverMessage = L("服务器地址已保存（下次连接或重连时生效）")
         }
     }
 
     // MARK: - 网页密码
 
     private var passwordCard: some View {
-        StudioCard("网页登录密码", systemImage: "lock.shield.fill", trailing: AnyView(
-            Pill(text: client.hasPassword ? "已设置" : "未设置", color: client.hasPassword ? .green : .orange)
+        StudioCard(L("网页登录密码"), systemImage: "lock.shield.fill", trailing: AnyView(
+            Pill(text: client.hasPassword ? L("已设置") : L("未设置"), color: client.hasPassword ? .green : .orange)
         )) {
             if let passwordMessage { Banner(kind: passwordMessageOK ? .ok : .error, text: passwordMessage) }
-            LabeledTextField(label: client.hasPassword ? "新密码（至少 6 位）" : "网页登录密码（至少 6 位）",
-                             text: $newPassword, placeholder: "至少 6 位", secure: true)
-            LabeledTextField(label: "再输入一次", text: $confirmPassword, placeholder: "确认密码", secure: true)
+            LabeledTextField(label: client.hasPassword ? L("新密码（至少 6 位）") : L("网页登录密码（至少 6 位）"),
+                             text: $newPassword, placeholder: L("至少 6 位"), secure: true)
+            LabeledTextField(label: L("再输入一次"), text: $confirmPassword, placeholder: L("确认密码"), secure: true)
             if !newPassword.isEmpty || !confirmPassword.isEmpty, !passwordFormValid {
                 Text(passwordFormHint).font(.footnote).foregroundStyle(.orange)
             }
             HStack(spacing: 8) {
-                ActionButton(title: client.hasPassword ? "修改密码" : "设置密码",
+                ActionButton(title: client.hasPassword ? L("修改密码") : L("设置密码"),
                              systemImage: "checkmark.shield.fill", tint: .green, prominent: true,
                              busy: passwordBusy, disabled: passwordBusy || !passwordFormValid) {
                     Task { await setPassword() }
                 }
                 if client.hasPassword {
-                    ActionButton(title: "清除密码", systemImage: "lock.open", tint: .red,
+                    ActionButton(title: L("清除密码"), systemImage: "lock.open", tint: .red,
                                  disabled: passwordBusy) {
                         showClearPasswordConfirm = true
                     }
@@ -180,9 +180,9 @@ struct ServerSettingsView: View {
     }
 
     private var passwordFormHint: String {
-        if newPassword.count < 6 { return "密码至少 6 位。" }
-        if newPassword != confirmPassword { return "两次输入不一样。" }
-        return "可以提交。"
+        if newPassword.count < 6 { return L("密码至少 6 位。") }
+        if newPassword != confirmPassword { return L("两次输入不一样。") }
+        return L("可以提交。")
     }
 
     private func setPassword() async {
@@ -196,7 +196,7 @@ struct ServerSettingsView: View {
             passwordMessage = err
         } else {
             passwordMessageOK = true
-            passwordMessage = "网页登录密码已保存"
+            passwordMessage = L("网页登录密码已保存")
             newPassword = ""
             confirmPassword = ""
         }
@@ -213,7 +213,7 @@ struct ServerSettingsView: View {
             passwordMessage = err
         } else {
             passwordMessageOK = true
-            passwordMessage = "网页登录密码已清除，需要重新登录"
+            passwordMessage = L("网页登录密码已清除，需要重新登录")
             newPassword = ""
             confirmPassword = ""
             _ = await client.refreshSession()
@@ -223,25 +223,25 @@ struct ServerSettingsView: View {
     // MARK: - 维护
 
     private var maintenanceCard: some View {
-        StudioCard("关机与备份", systemImage: "externaldrive.fill") {
+        StudioCard(L("关机与备份"), systemImage: "externaldrive.fill") {
             if let maintError { InlineMessage(text: maintError) }
             if let maintNote { Banner(kind: .info, text: maintNote) }
             if maintBusy || restoring {
                 HStack(spacing: 6) {
                     ProgressView().controlSize(.small)
-                    Text(restoring ? "正在核对恢复结果，请勿断电…" : "正在处理，请勿断电…")
+                    Text(restoring ? L("正在核对恢复结果，请勿断电…") : L("正在处理，请勿断电…"))
                         .font(.caption).foregroundStyle(.orange)
                 }
             }
             HStack(spacing: 8) {
-                ActionButton(title: "导出备份（ZIP）", systemImage: "square.and.arrow.down.fill", tint: .blue,
+                ActionButton(title: L("导出备份（ZIP）"), systemImage: "square.and.arrow.down.fill", tint: .blue,
                              busy: maintBusy && archiveBase64.isEmpty && !restoring,
                              disabled: maintBusy || restoring || !client.connection.isOpen) {
                     Task { await downloadBackup() }
                 }
                 if let backupFile {
                     ShareLink(item: backupFile.url) {
-                        Label("分享备份", systemImage: "square.and.arrow.up")
+                        Label(L("分享备份"), systemImage: "square.and.arrow.up")
                             .font(.subheadline.weight(.semibold))
                             .padding(.horizontal, 12).frame(minHeight: 40)
                             .foregroundStyle(.blue)
@@ -250,18 +250,18 @@ struct ServerSettingsView: View {
                 }
             }
             Divider()
-            Text("导入备份").font(.subheadline.weight(.semibold))
-            ActionButton(title: "选择备份文件（.zip，≤16 MB）", systemImage: "doc.badge.plus", tint: .indigo,
+            Text(L("导入备份")).font(.subheadline.weight(.semibold))
+            ActionButton(title: L("选择备份文件（.zip，≤16 MB）"), systemImage: "doc.badge.plus", tint: .indigo,
                          disabled: maintBusy || restoring) {
                 showRestorePicker = true
             }
             if let preview {
                 let files = preview.list("files").compactMap(\.stringValue)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("将恢复 \(files.count) 份配置").font(.subheadline)
-                    LabeledTextField(label: "恢复前请再输入网页登录密码", text: $restorePassword,
-                                     placeholder: "网页登录密码", secure: true)
-                    ActionButton(title: "确认恢复配置", systemImage: "arrow.clockwise.circle.fill", tint: .red,
+                    Text(L("将恢复 %@ 份配置", String(describing: files.count))).font(.subheadline)
+                    LabeledTextField(label: L("恢复前请再输入网页登录密码"), text: $restorePassword,
+                                     placeholder: L("网页登录密码"), secure: true)
+                    ActionButton(title: L("确认恢复配置"), systemImage: "arrow.clockwise.circle.fill", tint: .red,
                                  prominent: true, disabled: maintBusy || restoring || restorePassword.isEmpty) {
                         showRestoreConfirm = true
                     }
@@ -270,8 +270,8 @@ struct ServerSettingsView: View {
                 .background(Color(.secondarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             Divider()
-            Text("安全关机").font(.subheadline.weight(.semibold))
-            ActionButton(title: "鸭子安全关机", systemImage: "power", tint: .red,
+            Text(L("安全关机")).font(.subheadline.weight(.semibold))
+            ActionButton(title: L("鸭子安全关机"), systemImage: "power", tint: .red,
                          disabled: maintBusy || restoring || !client.connection.isOpen) {
                 showShutdownConfirm = true
             }
@@ -287,7 +287,7 @@ struct ServerSettingsView: View {
         let result = await client.download("/api/maintenance", timeout: 120)
         maintBusy = false
         guard let data = result.data, !data.isEmpty else {
-            maintError = "备份导出失败：\(result.error ?? "后端未返回内容")"
+            maintError = L("备份导出失败：%@", String(describing: result.error ?? L("后端未返回内容")))
             return
         }
         let name = cleanName(result.filename, fallback: "microduck-backup-\(timestamp()).zip")
@@ -297,31 +297,31 @@ struct ServerSettingsView: View {
             let url = dir.appendingPathComponent(name)
             try data.write(to: url, options: .atomic)
             backupFile = BackupFile(url: url, name: name, bytes: data.count)
-            maintNote = "备份已生成，请确认保存或分享文件"
+            maintNote = L("备份已生成，请确认保存或分享文件")
         } catch {
-            maintError = "无法写入临时备份文件：\(error.localizedDescription)"
+            maintError = L("无法写入临时备份文件：%@", String(describing: error.localizedDescription))
         }
     }
 
     private func handleRestorePick(_ result: Result<URL, Error>) {
         switch result {
         case .failure(let error):
-            maintError = "选择备份文件失败：\(error.localizedDescription)"
+            maintError = L("选择备份文件失败：%@", String(describing: error.localizedDescription))
         case .success(let url):
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             let name = url.lastPathComponent
             guard name.lowercased().hasSuffix(".zip") else {
-                maintError = "备份文件必须是 .zip"
+                maintError = L("备份文件必须是 .zip")
                 return
             }
             guard let values = try? url.resourceValues(forKeys: [.fileSizeKey]),
                   let size = values.fileSize, size > 0, size <= 16 * 1024 * 1024 else {
-                maintError = "备份文件不能超过 16 MB 且不能为空"
+                maintError = L("备份文件不能超过 16 MB 且不能为空")
                 return
             }
             guard let data = try? Data(contentsOf: url), !data.isEmpty else {
-                maintError = "读不到备份文件内容"
+                maintError = L("读不到备份文件内容")
                 return
             }
             preview = nil
@@ -340,9 +340,9 @@ struct ServerSettingsView: View {
                 if resp.ok {
                     archiveBase64 = encoded
                     preview = resp.json.objectValue ?? [:]
-                    maintNote = "校验通过，请核对后恢复"
+                    maintNote = L("校验通过，请核对后恢复")
                 } else {
-                    maintError = "校验失败：\(resp.error ?? "后端拒绝")"
+                    maintError = L("校验失败：%@", String(describing: resp.error ?? L("后端拒绝")))
                 }
             }
         }
@@ -351,7 +351,7 @@ struct ServerSettingsView: View {
     private func runRestore() async {
         guard !restoring, !archiveBase64.isEmpty else { return }
         guard !restorePassword.isEmpty else {
-            maintError = "请输入网页登录密码"
+            maintError = L("请输入网页登录密码")
             return
         }
         restoring = true
@@ -367,7 +367,7 @@ struct ServerSettingsView: View {
         if !resp.ok && resp.status >= 400 && resp.status < 500 {
             restoreRequestID = ""
             restoring = false
-            maintError = resp.error ?? "恢复请求被拒绝"
+            maintError = resp.error ?? L("恢复请求被拒绝")
             return
         }
         restorePassword = ""
@@ -379,12 +379,12 @@ struct ServerSettingsView: View {
         let wasRestoring = restoring
         restoring = true
         defer { if !wasRestoring { restoring = false } }
-        maintNote = "正在核对恢复结果…"
+        maintNote = L("正在核对恢复结果…")
         for _ in 0..<60 {
             if Task.isCancelled { return }
             let resp = await client.get("/api/maintenance?restore=\(id)", timeout: 6)
             if resp.status == 401 {
-                maintError = "请重新登录后查看恢复结果"
+                maintError = L("请重新登录后查看恢复结果")
                 return
             }
             if resp.ok {
@@ -396,21 +396,21 @@ struct ServerSettingsView: View {
                         archiveBase64 = ""
                         let n = resp.json["restored"]?.intValue ?? 0
                         let backup = resp.json["backup"]?.stringValue ?? "—"
-                        maintNote = "已恢复 \(n) 份配置。恢复前备份：\(backup)"
+                        maintNote = L("已恢复 %@ 份配置。恢复前备份：%@", String(describing: n), String(describing: backup))
                         maintError = nil
                         return
                     }
                     if phase == "failed" {
                         restoreRequestID = ""
                         maintNote = nil
-                        maintError = resp.json["error"]?.stringValue ?? "恢复失败，请查看维护日志"
+                        maintError = resp.json["error"]?.stringValue ?? L("恢复失败，请查看维护日志")
                         return
                     }
                 }
             }
             try? await Task.sleep(nanoseconds: 1_500_000_000)
         }
-        maintNote = "设备尚未确认恢复结果。重新连接后回到本页可继续核对。"
+        maintNote = L("设备尚未确认恢复结果。重新连接后回到本页可继续核对。")
     }
 
     private func shutdown() async {
@@ -421,11 +421,11 @@ struct ServerSettingsView: View {
         let resp = await client.post("/api/maintenance", body: ["op": "shutdown", "confirmed": true], timeout: 50)
         maintBusy = false
         if resp.ok {
-            maintNote = "关机已安排，页面断开属于正常现象。请等待至少 20 秒、确认设备已停止运行后再切断电源。"
+            maintNote = L("关机已安排，页面断开属于正常现象。请等待至少 20 秒、确认设备已停止运行后再切断电源。")
         } else if resp.status == 0 {
-            maintNote = "连接已中断，未收到关机回执。请确认系统已停止运行后再断电。"
+            maintNote = L("连接已中断，未收到关机回执。请确认系统已停止运行后再断电。")
         } else {
-            maintError = resp.error ?? "关机未确认"
+            maintError = resp.error ?? L("关机未确认")
         }
     }
 

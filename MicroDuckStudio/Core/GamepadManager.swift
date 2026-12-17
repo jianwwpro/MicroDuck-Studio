@@ -53,7 +53,7 @@ final class GamepadManager: NSObject, ObservableObject {
 
     private func attach(_ controller: GCController) {
         activeController = controller
-        name = controller.vendorName ?? "游戏手柄"
+        name = controller.vendorName ?? L("游戏手柄")
         isConnected = true
         controller.playerIndex = .index1
         if let pad = controller.extendedGamepad {

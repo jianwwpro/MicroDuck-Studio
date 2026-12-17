@@ -6,17 +6,17 @@ struct LanScanPanel: View {
     @StateObject private var scanner = LANScanner()
 
     var body: some View {
-        StudioCard("扫描局域网 Studio", systemImage: "wifi.router", trailing: AnyView(
-            Pill(text: scanner.scanning ? "扫描中" : (scanner.found.isEmpty ? "未开始" : "发现 \(scanner.found.count) 个"),
+        StudioCard(L("扫描局域网 Studio"), systemImage: "wifi.router", trailing: AnyView(
+            Pill(text: scanner.scanning ? L("扫描中") : (scanner.found.isEmpty ? L("未开始") : L("发现 %@ 个", String(describing: scanner.found.count))),
                  color: scanner.scanning ? .orange : (scanner.found.isEmpty ? .secondary : .green))
         )) {
             HStack(spacing: 8) {
-                ActionButton(title: scanner.scanning ? "正在扫描…" : "扫描当前局域网", systemImage: "dot.radiowaves.left.and.right",
+                ActionButton(title: scanner.scanning ? L("正在扫描…") : L("扫描当前局域网"), systemImage: "dot.radiowaves.left.and.right",
                              tint: .blue, busy: scanner.scanning, disabled: scanner.scanning) {
                     scanner.startScan()
                 }
                 if scanner.scanning {
-                    ActionButton(title: "停止", systemImage: "stop.fill", tint: .orange) {
+                    ActionButton(title: L("停止"), systemImage: "stop.fill", tint: .orange) {
                         scanner.cancel()
                     }
                 }
@@ -45,7 +45,7 @@ struct LanScanPanel: View {
                                     }
                                 }
                                 Spacer(minLength: 4)
-                                Text("使用")
+                                Text(L("使用"))
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(.blue)
                                 Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(.tertiary)
@@ -57,7 +57,7 @@ struct LanScanPanel: View {
                     }
                 }
             } else if scanner.completed && !scanner.scanning && scanner.error == nil && scanner.total > 0 {
-                Text("没有发现 Studio")
+                Text(L("没有发现 Studio"))
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }

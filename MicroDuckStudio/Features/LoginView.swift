@@ -15,15 +15,15 @@ struct LoginView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     header
-                    StudioCard("没有连接真实鸭子？", systemImage: "play.rectangle.on.rectangle.fill") {
-                        ActionButton(title: "进入演示模式（无需硬件）", systemImage: "sparkles", tint: .orange, prominent: true) {
+                    StudioCard(L("没有连接真实鸭子？"), systemImage: "play.rectangle.on.rectangle.fill") {
+                        ActionButton(title: L("进入演示模式（无需硬件）"), systemImage: "sparkles", tint: .orange, prominent: true) {
                             client.enterDemoMode()
                         }
                     }
-                    StudioCard("Studio 地址", systemImage: "wifi.router") {
-                        LabeledTextField(label: "服务器", text: $server,
+                    StudioCard(L("Studio 地址"), systemImage: "wifi.router") {
+                        LabeledTextField(label: L("服务器"), text: $server,
                                          placeholder: "http://10.42.0.1:8000", keyboard: .URL)
-                        ActionButton(title: "连接并检查会话", systemImage: "arrow.clockwise", tint: .blue) {
+                        ActionButton(title: L("连接并检查会话"), systemImage: "arrow.clockwise", tint: .blue) {
                             Task { await checkServer() }
                         }
                     }
@@ -31,12 +31,12 @@ struct LoginView: View {
                         server = studio.address
                         Task { await checkServer() }
                     }
-                    StudioCard("管理员登录", systemImage: "lock.fill") {
-                        LabeledTextField(label: "网页登录密码", text: $password,
-                                         placeholder: "输入在鸭子上设置的密码", secure: true)
-                        Toggle("记住登录（30 天）", isOn: $remember)
+                    StudioCard(L("管理员登录"), systemImage: "lock.fill") {
+                        LabeledTextField(label: L("网页登录密码"), text: $password,
+                                         placeholder: L("输入在鸭子上设置的密码"), secure: true)
+                        Toggle(L("记住登录（30 天）"), isOn: $remember)
                             .font(.subheadline)
-                        ActionButton(title: "登录", systemImage: "person.crop.circle.badge.checkmark",
+                        ActionButton(title: L("登录"), systemImage: "person.crop.circle.badge.checkmark",
                                      tint: .blue, prominent: true, busy: busy) {
                             Task { await login() }
                         }
@@ -52,7 +52,7 @@ struct LoginView: View {
                 .padding(16)
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("连接 Studio")
+            .navigationTitle(L("连接 Studio"))
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { server = client.serverURLString }
         }
@@ -79,12 +79,12 @@ struct LoginView: View {
         await client.connectToServer()
         switch client.connection {
         case .open, .connecting:
-            hint = "会话有效，正在建立实时连接…"
+            hint = L("会话有效，正在建立实时连接…")
         case .auth:
-            error = client.lastError ?? "需要管理员密码"
-            hint = client.hasPassword ? "这只鸭子已设登录密码，请输入后登录。" : nil
+            error = client.lastError ?? L("需要管理员密码")
+            hint = client.hasPassword ? L("这只鸭子已设登录密码，请输入后登录。") : nil
         default:
-            error = client.lastError ?? "无法连接 Studio"
+            error = client.lastError ?? L("无法连接 Studio")
         }
     }
 

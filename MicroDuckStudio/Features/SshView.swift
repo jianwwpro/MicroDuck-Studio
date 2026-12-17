@@ -35,66 +35,66 @@ struct SshView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Banner(kind: .warn, text: "SSH 可以完全控制鸭子主板，操作前请先设置网页登录密码")
+                Banner(kind: .warn, text: L("SSH 可以完全控制鸭子主板，操作前请先设置网页登录密码"))
                 if !client.hasPassword {
-                    Banner(kind: .warn, text: "请先在「服务器与安全」设置网页登录密码")
+                    Banner(kind: .warn, text: L("请先在「服务器与安全」设置网页登录密码"))
                 }
                 statusCard
                 passwordCard
                 keyCard
                 connectionCard
-                RawJSONDisclosure(title: "SSH 原始状态", value: ssh.map { .object($0) })
+                RawJSONDisclosure(title: L("SSH 原始状态"), value: ssh.map { .object($0) })
             }
             .padding(16)
         }
         .background(Color(.systemGroupedBackground))
         .refreshable { await load() }
         .task { await load() }
-        .confirmationDialog("关闭 SSH 密码登录？", isPresented: $showOffConfirm, titleVisibility: .visible) {
-            Button("关闭密码登录", role: .destructive) {
-                Task { await call(["action": "off"], success: "SSH 密码登录已关闭，只认公钥") }
+        .confirmationDialog(L("关闭 SSH 密码登录？"), isPresented: $showOffConfirm, titleVisibility: .visible) {
+            Button(L("关闭密码登录"), role: .destructive) {
+                Task { await call(["action": "off"], success: L("SSH 密码登录已关闭，只认公钥")) }
             }
-            Button("取消", role: .cancel) {}
+            Button(L("取消"), role: .cancel) {}
         } message: {
-            Text("关闭后只能使用已登记的公钥登录；已设置的系统密码不会再用于 SSH 密码登录。")
+            Text(L("关闭后只能使用已登记的公钥登录；已设置的系统密码不会再用于 SSH 密码登录。"))
         }
-        .confirmationDialog("删除这把公钥？", isPresented: Binding(
+        .confirmationDialog(L("删除这把公钥？"), isPresented: Binding(
             get: { removeTarget != nil },
             set: { if !$0 { removeTarget = nil } }
         ), titleVisibility: .visible) {
-            Button("删除公钥", role: .destructive) {
+            Button(L("删除公钥"), role: .destructive) {
                 let fp = removeTarget
                 removeTarget = nil
                 guard let fp else { return }
-                Task { await call(["action": "remove_key", "fp": .string(fp)], success: "公钥已删除") }
+                Task { await call(["action": "remove_key", "fp": .string(fp)], success: L("公钥已删除")) }
             }
-            Button("取消", role: .cancel) { removeTarget = nil }
+            Button(L("取消"), role: .cancel) { removeTarget = nil }
         } message: {
-            Text("删除后使用这把钥匙的电脑将无法再登录 SSH。")
+            Text(L("删除后使用这把钥匙的电脑将无法再登录 SSH。"))
         }
     }
 
     // MARK: - 状态
 
     private var statusCard: some View {
-        StudioCard("SSH 状态", systemImage: "terminal.fill", trailing: AnyView(
+        StudioCard(L("SSH 状态"), systemImage: "terminal.fill", trailing: AnyView(
             Button { Task { await load() } } label: { Image(systemName: "arrow.clockwise") }
                 .disabled(loading || busy)
         )) {
-            if loading && ssh == nil { CenteredProgress(text: "正在读取 SSH 状态…") }
+            if loading && ssh == nil { CenteredProgress(text: L("正在读取 SSH 状态…")) }
             if let loadError { InlineMessage(text: loadError) }
             if let message { Banner(kind: messageOK ? .ok : .error, text: message) }
             if let ssh {
-                InfoRow(label: "密码登录",
-                        value: ssh["password_login"] == nil ? "读不到" : (passwordLoginOn ? "已开启" : "关闭（只认公钥）"),
+                InfoRow(label: L("密码登录"),
+                        value: ssh["password_login"] == nil ? L("读不到") : (passwordLoginOn ? L("已开启") : L("关闭（只认公钥）")),
                         systemImage: "key.fill")
-                InfoRow(label: "SSH 服务",
-                        value: sshActive == nil ? "读不到" : (sshActive == true ? "运行中" : "未运行"),
+                InfoRow(label: L("SSH 服务"),
+                        value: sshActive == nil ? L("读不到") : (sshActive == true ? L("运行中") : L("未运行")),
                         systemImage: "network")
-                InfoRow(label: "系统用户", value: user, systemImage: "person.fill", monospaced: true)
-                InfoRow(label: "已登记公钥", value: "\(keys.count) 把", systemImage: "key.horizontal.fill")
+                InfoRow(label: L("系统用户"), value: user, systemImage: "person.fill", monospaced: true)
+                InfoRow(label: L("已登记公钥"), value: L("%@ 把", String(describing: keys.count)), systemImage: "key.horizontal.fill")
                 if sshActive == false {
-                    Banner(kind: .warn, text: "SSH 服务未运行，登录会失败")
+                    Banner(kind: .warn, text: L("SSH 服务未运行，登录会失败"))
                 }
             }
         }
@@ -103,33 +103,33 @@ struct SshView: View {
     // MARK: - 密码登录
 
     private var passwordCard: some View {
-        StudioCard(passwordLoginOn ? "修改 SSH 系统登录密码" : "开启 SSH 密码登录", systemImage: "lock.fill") {
+        StudioCard(passwordLoginOn ? L("修改 SSH 系统登录密码") : L("开启 SSH 密码登录"), systemImage: "lock.fill") {
             if !client.hasPassword {
-                Text("请先设置网页登录密码").foregroundStyle(.orange)
+                Text(L("请先设置网页登录密码")).foregroundStyle(.orange)
             } else {
-                LabeledTextField(label: passwordLoginOn ? "新的 SSH 系统登录密码" : "SSH 系统登录密码",
-                                 text: $password, placeholder: "8–64 位", secure: true)
-                LabeledTextField(label: "再输入一次", text: $confirm, placeholder: "确认密码", secure: true)
+                LabeledTextField(label: passwordLoginOn ? L("新的 SSH 系统登录密码") : L("SSH 系统登录密码"),
+                                 text: $password, placeholder: L("8–64 位"), secure: true)
+                LabeledTextField(label: L("再输入一次"), text: $confirm, placeholder: L("确认密码"), secure: true)
                 HStack(spacing: 8) {
-                    ActionButton(title: passwordLoginOn ? "修改密码" : "保存密码并开启 SSH",
+                    ActionButton(title: passwordLoginOn ? L("修改密码") : L("保存密码并开启 SSH"),
                                  systemImage: "checkmark.shield.fill", tint: .green, prominent: true,
                                  busy: busy, disabled: !formPwValid || ssh == nil || busy) {
                         let pw = password
                         Task {
                             let ok = await call(["action": "on", "password": .string(pw), "confirm": .string(pw)],
-                                                success: passwordLoginOn ? "SSH 登录密码已修改" : "SSH 密码登录已开启")
+                                                success: passwordLoginOn ? L("SSH 登录密码已修改") : L("SSH 密码登录已开启"))
                             if ok { password = ""; confirm = "" }
                         }
                     }
                     if passwordLoginOn {
-                        ActionButton(title: "关闭密码登录", systemImage: "lock.open", tint: .red,
+                        ActionButton(title: L("关闭密码登录"), systemImage: "lock.open", tint: .red,
                                      disabled: busy || ssh == nil) {
                             showOffConfirm = true
                         }
                     }
                 }
                 if !password.isEmpty || !confirm.isEmpty, !formPwValid {
-                    Text("密码需 8–64 位，且两次输入一致").font(.footnote).foregroundStyle(.orange)
+                    Text(L("密码需 8–64 位，且两次输入一致")).font(.footnote).foregroundStyle(.orange)
                 }
             }
         }
@@ -142,9 +142,9 @@ struct SshView: View {
     // MARK: - 公钥
 
     private var keyCard: some View {
-        StudioCard("SSH 公钥", systemImage: "key.horizontal.fill") {
+        StudioCard(L("SSH 公钥"), systemImage: "key.horizontal.fill") {
             if !client.hasPassword {
-                Text("请先设置网页登录密码").foregroundStyle(.orange)
+                Text(L("请先设置网页登录密码")).foregroundStyle(.orange)
             } else {
                 TextEditor(text: $publicKey)
                     .font(.system(size: 12, design: .monospaced))
@@ -153,29 +153,29 @@ struct SshView: View {
                     .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                ActionButton(title: "登记这把公钥", systemImage: "plus.circle.fill", tint: .blue, prominent: true,
+                ActionButton(title: L("登记这把公钥"), systemImage: "plus.circle.fill", tint: .blue, prominent: true,
                              busy: busy, disabled: publicKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || busy) {
                     let key = publicKey
                     Task {
-                        let ok = await call(["action": "add_key", "key": .string(key)], success: "公钥已登记")
+                        let ok = await call(["action": "add_key", "key": .string(key)], success: L("公钥已登记"))
                         if ok { publicKey = "" }
                     }
                 }
                 Divider()
                 if keys.isEmpty {
-                    Text("暂无公钥").foregroundStyle(.secondary)
+                    Text(L("暂无公钥")).foregroundStyle(.secondary)
                 } else {
                     ForEach(Array(keys.enumerated()), id: \.offset) { _, k in
                         let fp = k.text("fp") ?? ""
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(k.text("comment") ?? "（没有注释）").font(.subheadline.weight(.semibold))
+                            Text(k.text("comment") ?? L("（没有注释）")).font(.subheadline.weight(.semibold))
                             Text("\(k.text("type") ?? "ssh-key") \(fp.prefix(19))…")
                                 .font(.system(.caption2, design: .monospaced)).foregroundStyle(.secondary)
                                 .lineLimit(2).textSelection(.enabled)
                             Button(role: .destructive) {
                                 if !fp.isEmpty { removeTarget = fp }
                             } label: {
-                                Label("删除", systemImage: "trash").font(.caption.weight(.semibold))
+                                Label(L("删除"), systemImage: "trash").font(.caption.weight(.semibold))
                             }
                             .disabled(busy || fp.isEmpty)
                         }
@@ -190,23 +190,23 @@ struct SshView: View {
     // MARK: - 连接说明
 
     private var connectionCard: some View {
-        StudioCard("连接说明", systemImage: "network") {
-            InfoRow(label: "主板地址", value: host, systemImage: "desktopcomputer", monospaced: true)
-            InfoRow(label: "用户名", value: user, systemImage: "person.fill", monospaced: true)
-            InfoRow(label: "端口", value: "22", systemImage: "number", monospaced: true)
-            InfoRow(label: "登录命令", value: sshCommand, systemImage: "terminal", monospaced: true)
-            InfoRow(label: "认证方式",
-                    value: passwordLoginOn ? "SSH 系统登录密码（或已登记公钥）" : (keys.isEmpty ? "都未配置" : "已登记公钥（密码登录关闭）"),
+        StudioCard(L("连接说明"), systemImage: "network") {
+            InfoRow(label: L("主板地址"), value: host, systemImage: "desktopcomputer", monospaced: true)
+            InfoRow(label: L("用户名"), value: user, systemImage: "person.fill", monospaced: true)
+            InfoRow(label: L("端口"), value: "22", systemImage: "number", monospaced: true)
+            InfoRow(label: L("登录命令"), value: sshCommand, systemImage: "terminal", monospaced: true)
+            InfoRow(label: L("认证方式"),
+                    value: passwordLoginOn ? L("SSH 系统登录密码（或已登记公钥）") : (keys.isEmpty ? L("都未配置") : L("已登记公钥（密码登录关闭）")),
                     systemImage: "key")
             Button {
                 UIPasteboard.general.string = sshCommand
                 messageOK = true
-                message = "已复制 SSH 命令"
+                message = L("已复制 SSH 命令")
             } label: {
-                Label("复制 SSH 命令", systemImage: "doc.on.doc")
+                Label(L("复制 SSH 命令"), systemImage: "doc.on.doc")
             }
             .buttonStyle(SoftActionButtonStyle(tint: .blue))
-            RawJSONDisclosure(title: "当前网络（state.net）", value: client.state.map { .object($0.net) })
+            RawJSONDisclosure(title: L("当前网络（state.net）"), value: client.state.map { .object($0.net) })
         }
     }
 
@@ -221,7 +221,7 @@ struct SshView: View {
         if resp.ok, let obj = resp.json["ssh"]?.objectValue {
             ssh = obj
         } else if ssh == nil {
-            loadError = resp.error ?? "读不到 SSH 状态"
+            loadError = resp.error ?? L("读不到 SSH 状态")
         }
     }
 
@@ -235,9 +235,9 @@ struct SshView: View {
             if let obj = resp.json["ssh"]?.objectValue { ssh = obj }
             var text = success
             if body["action"]?.stringValue == "add_key" {
-                if resp.json["added"]?.truthy == false { text = "这把公钥本来就登记过了" }
+                if resp.json["added"]?.truthy == false { text = L("这把公钥本来就登记过了") }
             } else if body["action"]?.stringValue == "remove_key" {
-                if resp.json["removed"]?.truthy == false { text = "这把公钥已不存在" }
+                if resp.json["removed"]?.truthy == false { text = L("这把公钥已不存在") }
             }
             messageOK = true
             message = text
@@ -245,8 +245,8 @@ struct SshView: View {
             return true
         } else {
             messageOK = false
-            message = "操作没成：\(resp.error ?? "后端拒绝")"
-            client.notify("SSH 操作没成")
+            message = L("操作没成：%@", String(describing: resp.error ?? L("后端拒绝")))
+            client.notify(L("SSH 操作没成"))
             return false
         }
     }

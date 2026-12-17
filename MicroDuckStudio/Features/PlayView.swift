@@ -14,42 +14,42 @@ struct PlayView: View {
 
     private let sectionOrder = ["laser", "follow", "autonomous", "idle", "chorale", "camera_ae"]
     private let sectionTitles = [
-        "laser": "追激光",
-        "follow": "跟随",
-        "autonomous": "自主",
-        "idle": "东张西望（小习惯）",
-        "chorale": "合唱",
-        "camera_ae": "摄像头自动曝光"
+        "laser": L("追激光"),
+        "follow": L("跟随"),
+        "autonomous": L("自主"),
+        "idle": L("东张西望（小习惯）"),
+        "chorale": L("合唱"),
+        "camera_ae": L("摄像头自动曝光")
     ]
     private let switchOrder: [(String, String)] = [
-        ("laser_track", "追激光"),
-        ("follow", "跟随"),
-        ("autonomous", "自主"),
-        ("chorale_accept", "允许合唱"),
-        ("chorale", "合唱开始 / 停止"),
-        ("idle", "东张西望")
+        ("laser_track", L("追激光")),
+        ("follow", L("跟随")),
+        ("autonomous", L("自主")),
+        ("chorale_accept", L("允许合唱")),
+        ("chorale", L("合唱开始 / 停止")),
+        ("idle", L("东张西望"))
     ]
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Banner(kind: .warn, text: "玩法开关会让真实机器人运动",
-                       detail: "打开追激光 / 自主 / 跟随前请先按 Start 站好并确保周围空间与地面安全；右上角「卸力」始终可用。重启鸭子后追激光 / 自主 / 合唱会回到关闭。")
+                Banner(kind: .warn, text: L("玩法开关会让真实机器人运动"),
+                       detail: L("打开追激光 / 自主 / 跟随前请先按 Start 站好并确保周围空间与地面安全；右上角「卸力」始终可用。重启鸭子后追激光 / 自主 / 合唱会回到关闭。"))
                 switchesCard
                 settingsCard
-                RawCommandCard(title: "玩法原始请求（/api/play）",
-                               hint: "POST /api/play {section, values}：section 可为 laser / follow / autonomous / idle / chorale / camera_ae。values 为空对象表示把这一段恢复默认。",
-                               buttonTitle: "发送 /api/play", text: $rawArgs) { json in
+                RawCommandCard(title: L("玩法原始请求（/api/play）"),
+                               hint: L("POST /api/play {section, values}：section 可为 laser / follow / autonomous / idle / chorale / camera_ae。values 为空对象表示把这一段恢复默认。"),
+                               buttonTitle: L("发送 /api/play"), text: $rawArgs) { json in
                     let resp = await client.post("/api/play", body: json, timeout: 30)
                     if resp.ok, let data = resp.json["data"]?.objectValue {
                         await MainActor.run { view = data }
                     }
                     if resp.ok {
-                        return CommandResult(ok: true, reason: "玩法设置已保存", error: nil, data: resp.data, raw: resp.json)
+                        return CommandResult(ok: true, reason: L("玩法设置已保存"), error: nil, data: resp.data, raw: resp.json)
                     }
                     return CommandResult(ok: false, reason: resp.error, error: resp.error, data: nil, raw: resp.json)
                 }
-                RawJSONDisclosure(title: "玩法完整快照（/api/play）", value: view.map { .object($0) })
+                RawJSONDisclosure(title: L("玩法完整快照（/api/play）"), value: view.map { .object($0) })
             }
             .padding(16)
         }
@@ -61,22 +61,22 @@ struct PlayView: View {
     // MARK: - 开关
 
     private var switchesCard: some View {
-        StudioCard("玩法开关", systemImage: "switch.2", trailing: AnyView(
+        StudioCard(L("玩法开关"), systemImage: "switch.2", trailing: AnyView(
             Button { Task { await load(showSpinner: false) } } label: { Image(systemName: "arrow.clockwise") }
                 .disabled(loading)
         )) {
-            if loading && view == nil { CenteredProgress(text: "正在读取玩法状态…") }
+            if loading && view == nil { CenteredProgress(text: L("正在读取玩法状态…")) }
             if let loadError { InlineMessage(text: loadError) }
             if let message { Banner(kind: messageOK ? .ok : .error, text: message) }
             if let v = view {
-                InfoRow(label: "主程序 build", value: v.text("build") ?? client.state?.build ?? "—", systemImage: "shippingbox")
+                InfoRow(label: L("主程序 build"), value: v.text("build") ?? client.state?.build ?? "—", systemImage: "shippingbox")
                 if let err = v.text("config_error"), !err.isEmpty { InlineMessage(text: err) }
                 let sw = v.dict("switches")
                 ForEach(switchOrder, id: \.0) { key, label in
                     switchRow(key: key, label: label, value: sw[key]?.boolValue, features: v.dict("features"))
                 }
             } else if !loading {
-                EmptyHint(text: client.connection.isOpen ? "还没读到玩法状态（台架模式或后端未开启）" : "还没连上 Studio", systemImage: "switch.2")
+                EmptyHint(text: client.connection.isOpen ? L("还没读到玩法状态（台架模式或后端未开启）") : L("还没连上 Studio"), systemImage: "switch.2")
             }
         }
     }
@@ -87,12 +87,12 @@ struct PlayView: View {
         return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(label).font(.subheadline.weight(.medium))
-                Text(known ? (on ? "已开启" : "关闭") : "未知（主程序未回答）")
+                Text(known ? (on ? L("已开启") : L("关闭")) : L("未知（主程序未回答）"))
                     .font(.caption2).foregroundStyle(known ? Color.secondary : Color.orange)
             }
             Spacer()
-            if !known { Pill(text: "未知", color: .secondary) }
-            ActionButton(title: on ? "关闭" : "打开", systemImage: on ? "stop.circle" : "play.circle",
+            if !known { Pill(text: L("未知"), color: .secondary) }
+            ActionButton(title: on ? L("关闭") : L("打开"), systemImage: on ? "stop.circle" : "play.circle",
                          tint: on ? .orange : .green, busy: busyKey == "sw-\(key)",
                          disabled: busyKey != nil || !client.connection.isOpen) {
                 toggleSwitch(key, on: on)
@@ -104,12 +104,12 @@ struct PlayView: View {
     // MARK: - 分段设置
 
     private var settingsCard: some View {
-        StudioCard("每段设置", systemImage: "slider.horizontal.3") {
+        StudioCard(L("每段设置"), systemImage: "slider.horizontal.3") {
             if let v = view {
                 let sections = v.dict("sections")
                 let features = v.dict("features")
                 if sections.isEmpty {
-                    Text("暂无可调整设置").foregroundStyle(.secondary)
+                    Text(L("暂无可调整设置")).foregroundStyle(.secondary)
                 } else {
                     ForEach(sectionOrder.filter { sections[$0] != nil }, id: \.self) { section in
                         if let sv = sections[section]?.objectValue {
@@ -127,7 +127,7 @@ struct PlayView: View {
                     }
                 }
             } else {
-                Text("等待玩法状态…").foregroundStyle(.secondary)
+                Text(L("等待玩法状态…")).foregroundStyle(.secondary)
             }
         }
     }
@@ -144,7 +144,7 @@ struct PlayView: View {
             view = data
             loadError = nil
         } else if view == nil {
-            loadError = resp.error ?? "读不到玩法设置"
+            loadError = resp.error ?? L("读不到玩法设置")
         }
     }
 
@@ -161,20 +161,20 @@ struct PlayView: View {
                 if resp.ok, let data = resp.json["data"]?.objectValue {
                     view = data
                     messageOK = true
-                    message = on ? "东张西望已关" : "东张西望已开"
+                    message = on ? L("东张西望已关") : L("东张西望已开")
                 } else {
                     messageOK = false
-                    message = resp.error ?? "开关没改成"
+                    message = resp.error ?? L("开关没改成")
                 }
             } else {
                 let r = await client.padOp(key, ["on": .bool(!on)], timeout: 20)
                 if r.ok {
                     messageOK = true
-                    message = on ? "\(key) 已关" : "\(key) 已开"
+                    message = on ? L("%@ 已关", String(describing: key)) : L("%@ 已开", String(describing: key))
                     await load(showSpinner: false)
                 } else {
                     messageOK = false
-                    message = "开关没改成：\(r.message)"
+                    message = L("开关没改成：%@", String(describing: r.message))
                     client.notifyResult(r)
                 }
             }
@@ -220,19 +220,19 @@ private struct PlaySectionEditor: View {
                 Text(title).font(.subheadline.weight(.semibold))
                 Text(section).font(.system(.caption2, design: .monospaced)).foregroundStyle(.secondary)
                 Spacer()
-                if sv.flag("live") { Pill(text: "马上生效", color: .green) }
-                if !sv.dict("written").isEmpty { Pill(text: "已改过", color: .orange) }
+                if sv.flag("live") { Pill(text: L("马上生效"), color: .green) }
+                if !sv.dict("written").isEmpty { Pill(text: L("已改过"), color: .orange) }
             }
             if let custom = sv.text("customized"), !custom.isEmpty {
                 Banner(kind: .warn, text: custom)
             }
             if let values = sv["values"]?.objectValue, !values.isEmpty {
-                JSONFieldsView(object: values, title: "当前值")
+                JSONFieldsView(object: values, title: L("当前值"))
             }
             Button {
                 showRaw.toggle()
             } label: {
-                Label(showRaw ? "收起 JSON 编辑" : "编辑这一段（JSON）", systemImage: "curlybraces")
+                Label(showRaw ? L("收起 JSON 编辑") : L("编辑这一段（JSON）"), systemImage: "curlybraces")
                     .font(.caption.weight(.semibold))
             }
             .buttonStyle(.plain)
@@ -246,11 +246,11 @@ private struct PlaySectionEditor: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                 HStack(spacing: 8) {
-                    ActionButton(title: "保存这一段", systemImage: "square.and.arrow.down.fill", tint: .blue,
+                    ActionButton(title: L("保存这一段"), systemImage: "square.and.arrow.down.fill", tint: .blue,
                                  prominent: true, busy: busyKey == "save-\(section)", disabled: busyKey != nil) {
                         saveValues()
                     }
-                    ActionButton(title: "恢复默认", systemImage: "arrow.uturn.backward", tint: .orange,
+                    ActionButton(title: L("恢复默认"), systemImage: "arrow.uturn.backward", tint: .orange,
                                  busy: busyKey == "reset-\(section)", disabled: busyKey != nil) {
                         resetSection()
                     }
@@ -265,7 +265,7 @@ private struct PlaySectionEditor: View {
         let parsed = JSONValue.parse(text)
         guard let obj = parsed.objectValue else {
             messageOK = false
-            message = "「\(title)」的 values 不是有效 JSON 对象"
+            message = L("「%@」的 values 不是有效 JSON 对象", String(describing: title))
             return
         }
         busyKey = "save-\(section)"
@@ -278,10 +278,10 @@ private struct PlaySectionEditor: View {
             if resp.ok, let data = resp.json["data"]?.objectValue {
                 onUpdated(data)
                 messageOK = true
-                message = "「\(title)」已保存" + ((resp.json["changed"]?.truthy ?? false) ? "，主程序已更新" : "")
+                message = L("「%@」已保存", String(describing: title)) + ((resp.json["changed"]?.truthy ?? false) ? L("，主程序已更新") : "")
             } else {
                 messageOK = false
-                message = "「\(title)」没保存：\(resp.error ?? "后端拒绝")"
+                message = L("「%@」没保存：%@", String(describing: title), String(describing: resp.error ?? L("后端拒绝")))
             }
         }
     }
@@ -303,10 +303,10 @@ private struct PlaySectionEditor: View {
             if resp.ok, let data = resp.json["data"]?.objectValue {
                 onUpdated(data)
                 messageOK = true
-                message = "「\(title)」已恢复默认"
+                message = L("「%@」已恢复默认", String(describing: title))
             } else {
                 messageOK = false
-                message = "「\(title)」没恢复成：\(resp.error ?? "后端拒绝")"
+                message = L("「%@」没恢复成：%@", String(describing: title), String(describing: resp.error ?? L("后端拒绝")))
             }
         }
     }

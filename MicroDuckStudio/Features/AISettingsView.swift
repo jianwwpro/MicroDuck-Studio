@@ -11,7 +11,7 @@ struct AISettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if !client.hasPassword {
-                    Banner(kind: .warn, text: "请先在「服务器与安全」设置网页登录密码")
+                    Banner(kind: .warn, text: L("请先在「服务器与安全」设置网页登录密码"))
                 } else {
                     AIChatPanel()
                 }
@@ -93,38 +93,38 @@ private struct AIChatPanel: View {
     // MARK: 连接列表
 
     private var connectionCard: some View {
-        StudioCard("AI 连接", systemImage: "brain.head.profile", trailing: AnyView(
+        StudioCard(L("AI 连接"), systemImage: "brain.head.profile", trailing: AnyView(
             Button { Task { await loadAI() } } label: { Image(systemName: "arrow.clockwise") }
                 .disabled(loading)
         )) {
-            if loading && ai == nil { CenteredProgress(text: "正在读取 AI 设置…") }
+            if loading && ai == nil { CenteredProgress(text: L("正在读取 AI 设置…")) }
             if passwordRequired {
-                InlineMessage(text: loadError ?? "请先设置网页密码再使用 AI 连接")
+                InlineMessage(text: loadError ?? L("请先设置网页密码再使用 AI 连接"))
             } else if let loadError {
                 InlineMessage(text: loadError)
             }
             if let message { Banner(kind: messageOK ? .ok : .error, text: message) }
             if let ai {
-                InfoRow(label: "语音默认模型", value: currentName ?? "未选择", systemImage: "star")
-                InfoRow(label: "已保存连接", value: "\(connections.count) / 10", systemImage: "list.bullet")
+                InfoRow(label: L("语音默认模型"), value: currentName ?? L("未选择"), systemImage: "star")
+                InfoRow(label: L("已保存连接"), value: "\(connections.count) / 10", systemImage: "list.bullet")
                 if currentName != nil {
-                    InfoRow(label: "当前默认 id", value: currentID ?? "—", systemImage: "number", monospaced: true)
+                    InfoRow(label: L("当前默认 id"), value: currentID ?? "—", systemImage: "number", monospaced: true)
                 }
                 Divider()
                 ForEach(Array(connections.enumerated()), id: \.offset) { _, conn in
                     let id = conn.text("id") ?? ""
                     HStack(spacing: 8) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(conn.text("name") ?? "未命名草稿").font(.subheadline.weight(.medium))
+                            Text(conn.text("name") ?? L("未命名草稿")).font(.subheadline.weight(.medium))
                             Text("\(providerLabel(conn.text("provider"))) · \(conn.text("model") ?? "—")")
                                 .font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-                            Text("id：\(id) · 修订 \(conn.int("revision").map(String.init) ?? "—")")
+                            Text(L("id：%@ · 修订 %@", String(describing: id), String(describing: conn.int("revision").map(String.init) ?? "—")))
                                 .font(.system(.caption2, design: .monospaced)).foregroundStyle(.tertiary).lineLimit(1)
                         }
                         Spacer(minLength: 4)
-                        if id == currentID { Pill(text: "当前", color: .green) }
-                        if conn.flag("ready") { Pill(text: "可测试", color: .blue) } else { Pill(text: "草稿", color: .orange) }
-                        Button(selectedID == id ? "编辑中" : "编辑") {
+                        if id == currentID { Pill(text: L("当前"), color: .green) }
+                        if conn.flag("ready") { Pill(text: L("可测试"), color: .blue) } else { Pill(text: L("草稿"), color: .orange) }
+                        Button(selectedID == id ? L("编辑中") : L("编辑")) {
                             choose(id)
                         }
                         .buttonStyle(SoftActionButtonStyle(tint: .blue))
@@ -133,16 +133,16 @@ private struct AIChatPanel: View {
                     Divider()
                 }
                 HStack(spacing: 8) {
-                    ActionButton(title: "新建连接", systemImage: "plus.circle.fill", tint: .blue,
+                    ActionButton(title: L("新建连接"), systemImage: "plus.circle.fill", tint: .blue,
                                  disabled: busyKey != nil || connections.count >= 10) {
                         choose("")
                     }
-                    ActionButton(title: "刷新", systemImage: "arrow.clockwise", tint: .teal, busy: loading, disabled: loading) {
+                    ActionButton(title: L("刷新"), systemImage: "arrow.clockwise", tint: .teal, busy: loading, disabled: loading) {
                         Task { await loadAI() }
                     }
                 }
                 if let extra = ai["key_configured"]?.boolValue {
-                    Text("Key 配置状态：\(extra ? "已配置" : "未配置")").font(.footnote).foregroundStyle(.secondary)
+                    Text(L("Key 配置状态：%@", String(describing: extra ? L("已配置") : L("未配置")))).font(.footnote).foregroundStyle(.secondary)
                 }
             }
         }
@@ -156,16 +156,16 @@ private struct AIChatPanel: View {
     // MARK: 连接表单
 
     private var formCard: some View {
-        StudioCard(selectedID.isEmpty ? "新建 AI 连接" : "编辑连接", systemImage: "slider.horizontal.3") {
+        StudioCard(selectedID.isEmpty ? L("新建 AI 连接") : L("编辑连接"), systemImage: "slider.horizontal.3") {
             if passwordRequired {
-                Text("设置网页密码后刷新本页即可配置。").font(.caption).foregroundStyle(.secondary)
+                Text(L("设置网页密码后刷新本页即可配置。")).font(.caption).foregroundStyle(.secondary)
             } else {
-                LabeledTextField(label: "连接名称", text: $name, placeholder: "例如：豆包文字模型")
+                LabeledTextField(label: L("连接名称"), text: $name, placeholder: L("例如：豆包文字模型"))
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("提供商").font(.caption.weight(.medium)).foregroundStyle(.secondary)
-                    Picker("提供商", selection: $provider) {
-                        Text("豆包·方舟文字模型").tag("doubao_ark")
-                        Text("其他 OpenAI 兼容接口").tag("openai_compatible")
+                    Text(L("提供商")).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                    Picker(L("提供商"), selection: $provider) {
+                        Text(L("豆包·方舟文字模型")).tag("doubao_ark")
+                        Text(L("其他 OpenAI 兼容接口")).tag("openai_compatible")
                     }
                     .pickerStyle(.segmented)
                     .onChange(of: provider) { _, newValue in
@@ -175,40 +175,40 @@ private struct AIChatPanel: View {
                         clearConversation()
                     }
                 }
-                LabeledTextField(label: "Base URL", text: $baseURL, placeholder: "https://服务地址/v1")
-                LabeledTextField(label: "Model ID", text: $model, placeholder: "控制台提供的模型 ID 或接入点 ID")
-                LabeledTextField(label: "API Key", text: $apiKey, placeholder: saved?.flag("key_configured") == true ? "已保存；留空保持同提供商与地址的 Key" : "尚未配置，可先保存草稿", secure: true)
-                Toggle("清除已保存的 API Key", isOn: $clearKey)
+                LabeledTextField(label: "Base URL", text: $baseURL, placeholder: L("https://服务地址/v1"))
+                LabeledTextField(label: "Model ID", text: $model, placeholder: L("控制台提供的模型 ID 或接入点 ID"))
+                LabeledTextField(label: "API Key", text: $apiKey, placeholder: saved?.flag("key_configured") == true ? L("已保存；留空保持同提供商与地址的 Key") : L("尚未配置，可先保存草稿"), secure: true)
+                Toggle(L("清除已保存的 API Key"), isOn: $clearKey)
                     .font(.caption)
                     .onChange(of: clearKey) { _, _ in clearConversation() }
-                Toggle("无需 API Key（仅本地服务）", isOn: Binding(
+                Toggle(L("无需 API Key（仅本地服务）"), isOn: Binding(
                     get: { authMode == "none" },
                     set: { authMode = $0 ? "none" : "bearer" }
                 ))
                 .font(.caption)
                 if let missing = missingFields, !missing.isEmpty {
-                    Text("待补齐：\(missing.joined(separator: "、"))。草稿可以保存，补齐并保存后才能测试与试聊。")
+                    Text(L("待补齐：%@。草稿可以保存，补齐并保存后才能测试与试聊。", String(describing: missing.joined(separator: "、"))))
                         .font(.caption).foregroundStyle(.orange)
                 } else if dirty {
-                    Text("有未保存的修改，请先保存。").font(.caption).foregroundStyle(.orange)
+                    Text(L("有未保存的修改，请先保存。")).font(.caption).foregroundStyle(.orange)
                 }
                 if let testResult {
-                    Banner(kind: .ok, text: "测试成功", detail: testResult)
+                    Banner(kind: .ok, text: L("测试成功"), detail: testResult)
                 }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                    ActionButton(title: "保存连接", systemImage: "square.and.arrow.down.fill", tint: .blue, prominent: true,
+                    ActionButton(title: L("保存连接"), systemImage: "square.and.arrow.down.fill", tint: .blue, prominent: true,
                                  busy: busyKey == "save", disabled: busyKey != nil || !dirty || (saved == nil && connections.count >= 10)) {
                         Task { await saveConnection() }
                     }
-                    ActionButton(title: "设为语音默认模型", systemImage: "star.fill", tint: .orange,
+                    ActionButton(title: L("设为语音默认模型"), systemImage: "star.fill", tint: .orange,
                                  busy: busyKey == "select", disabled: busyKey != nil || saved == nil || currentID == selectedID) {
                         Task { await selectDefault() }
                     }
-                    ActionButton(title: "测试连接", systemImage: "waveform.badge.magnifyingglass", tint: .green,
+                    ActionButton(title: L("测试连接"), systemImage: "waveform.badge.magnifyingglass", tint: .green,
                                  busy: busyKey == "test", disabled: !ready) {
                         Task { await testConnection() }
                     }
-                    ActionButton(title: "删除连接", systemImage: "trash.fill", tint: .red,
+                    ActionButton(title: L("删除连接"), systemImage: "trash.fill", tint: .red,
                                  busy: busyKey == "delete", disabled: busyKey != nil || saved == nil) {
                         Task { await deleteConnection() }
                     }
@@ -220,7 +220,7 @@ private struct AIChatPanel: View {
     private var missingFields: [String]? {
         guard !passwordRequired else { return nil }
         var out: [String] = []
-        if name.trimmingCharacters(in: .whitespaces).isEmpty { out.append("连接名称") }
+        if name.trimmingCharacters(in: .whitespaces).isEmpty { out.append(L("连接名称")) }
         if baseURL.trimmingCharacters(in: .whitespaces).isEmpty { out.append("Base URL") }
         if model.trimmingCharacters(in: .whitespaces).isEmpty { out.append("Model ID") }
         let kept = saved?.flag("key_configured") == true
@@ -236,17 +236,17 @@ private struct AIChatPanel: View {
     // MARK: 试聊
 
     private var chatCard: some View {
-        StudioCard("文字试聊", systemImage: "bubble.left.and.bubble.right.fill") {
+        StudioCard(L("文字试聊"), systemImage: "bubble.left.and.bubble.right.fill") {
             if passwordRequired || ai == nil {
-                Text("请先配置并测试 AI 连接").foregroundStyle(.secondary)
+                Text(L("请先配置并测试 AI 连接")).foregroundStyle(.secondary)
             } else {
                 if let chatError { InlineMessage(text: chatError) }
                 if history.isEmpty {
-                    Text("暂无对话").foregroundStyle(.secondary).padding(.vertical, 6)
+                    Text(L("暂无对话")).foregroundStyle(.secondary).padding(.vertical, 6)
                 } else {
                     ForEach(history) { line in
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(line.role == "user" ? "你" : "模型")
+                            Text(line.role == "user" ? L("你") : L("模型"))
                                 .font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                             Text(line.content)
                                 .font(.footnote)
@@ -268,11 +268,11 @@ private struct AIChatPanel: View {
                         if newValue.count > 2000 { chatInput = String(newValue.prefix(2000)) }
                     }
                 HStack(spacing: 8) {
-                    ActionButton(title: "发送", systemImage: "paperplane.fill", tint: .blue, prominent: true,
+                    ActionButton(title: L("发送"), systemImage: "paperplane.fill", tint: .blue, prominent: true,
                                  busy: busyKey == "chat", disabled: !ready || chatInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) {
                         Task { await sendChat() }
                     }
-                    ActionButton(title: "清空对话", systemImage: "xmark.bin", tint: .secondary,
+                    ActionButton(title: L("清空对话"), systemImage: "xmark.bin", tint: .secondary,
                                  disabled: busyKey != nil || (history.isEmpty && chatInput.isEmpty)) {
                         chatInput = ""
                         clearConversation()
@@ -281,17 +281,17 @@ private struct AIChatPanel: View {
                 if !ready {
                     Text(chatBlockReason).font(.caption2).foregroundStyle(.orange)
                 }
-                RawJSONDisclosure(title: "AI 设置原始快照（/api/ai）", value: ai.map { .object($0) })
+                RawJSONDisclosure(title: L("AI 设置原始快照（/api/ai）"), value: ai.map { .object($0) })
             }
         }
     }
 
     private var chatBlockReason: String {
-        if loading { return "正在读取 AI 设置…" }
-        if selectedID.isEmpty { return "请先选择一个已保存的连接。" }
-        if dirty { return "表单有未保存的修改，保存后才能测试与试聊。" }
-        if saved?.flag("ready") != true { return "当前连接尚未补齐并保存，或后端未标记 ready。" }
-        return "等待当前操作完成…"
+        if loading { return L("正在读取 AI 设置…") }
+        if selectedID.isEmpty { return L("请先选择一个已保存的连接。") }
+        if dirty { return L("表单有未保存的修改，保存后才能测试与试聊。") }
+        if saved?.flag("ready") != true { return L("当前连接尚未补齐并保存，或后端未标记 ready。") }
+        return L("等待当前操作完成…")
     }
 
     // MARK: - 操作
@@ -320,7 +320,7 @@ private struct AIChatPanel: View {
                 choose("")
             }
         } else {
-            let msg = resp.error ?? "读不到 AI 设置"
+            let msg = resp.error ?? L("读不到 AI 设置")
             loadError = msg
             if resp.json["code"]?.stringValue == "password_required" || resp.status == 403 {
                 passwordRequired = true
@@ -394,10 +394,10 @@ private struct AIChatPanel: View {
             applyAIResponse(resp, selectID: newID)
             clearConversation()
             messageOK = true
-            message = "连接已保存；保存不会联系提供商"
+            message = L("连接已保存；保存不会联系提供商")
         } else {
             messageOK = false
-            message = resp.error ?? "保存连接失败"
+            message = resp.error ?? L("保存连接失败")
         }
     }
 
@@ -411,10 +411,10 @@ private struct AIChatPanel: View {
             applyAIResponse(resp, selectID: selectedID)
             clearConversation()
             messageOK = true
-            message = "已设为当前语音默认模型"
+            message = L("已设为当前语音默认模型")
         } else {
             messageOK = false
-            message = resp.error ?? "设为默认失败"
+            message = resp.error ?? L("设为默认失败")
         }
     }
 
@@ -428,10 +428,10 @@ private struct AIChatPanel: View {
             applyAIResponse(resp, selectID: "")
             clearConversation()
             messageOK = true
-            message = "连接已删除"
+            message = L("连接已删除")
         } else {
             messageOK = false
-            message = resp.error ?? "删除连接失败"
+            message = resp.error ?? L("删除连接失败")
         }
     }
 
@@ -445,21 +445,21 @@ private struct AIChatPanel: View {
         ], timeout: 70)
         busyKey = nil
         if resp.ok {
-            let text = resp.json["text"]?.stringValue ?? "连接测试成功"
+            let text = resp.json["text"]?.stringValue ?? L("连接测试成功")
             let sameID = resp.json["id"]?.stringValue == selectedID
             let sameRev = resp.json["revision"] == s["revision"]
             if sameID && sameRev {
                 testResult = text
                 messageOK = true
-                message = "测试成功"
+                message = L("测试成功")
             } else {
                 messageOK = false
-                message = "连接已在别处更新，请刷新后重试"
+                message = L("连接已在别处更新，请刷新后重试")
                 await loadAI()
             }
         } else {
             messageOK = false
-            message = resp.error ?? "测试连接失败"
+            message = resp.error ?? L("测试连接失败")
         }
     }
 
@@ -481,7 +481,7 @@ private struct AIChatPanel: View {
         ], timeout: 70)
         busyKey = nil
         if resp.ok {
-            let reply = resp.json["text"]?.stringValue ?? "（模型没有返回文字）"
+            let reply = resp.json["text"]?.stringValue ?? L("（模型没有返回文字）")
             let same = resp.json["id"]?.stringValue == selectedID
             if same {
                 history.append(ChatLine(role: "user", content: content))
@@ -490,27 +490,27 @@ private struct AIChatPanel: View {
                 chatInput = ""
                 var warnings: [String] = []
                 if let speechErr = resp.json["speech"]?.objectValue?.text("error"), !speechErr.isEmpty {
-                    warnings.append("语音回复：\(speechErr)")
+                    warnings.append(L("语音回复：%@", String(describing: speechErr)))
                 }
                 if let actionErr = resp.json["action"]?.objectValue?.text("error"), !actionErr.isEmpty {
-                    warnings.append("动作工具：\(actionErr)")
+                    warnings.append(L("动作工具：%@", String(describing: actionErr)))
                 }
                 if !warnings.isEmpty { chatError = warnings.joined(separator: "；") }
             } else {
-                chatError = "连接已在别处更新，已清空对话，请刷新后重试。"
+                chatError = L("连接已在别处更新，已清空对话，请刷新后重试。")
                 clearConversation()
                 await loadAI()
             }
         } else {
-            chatError = resp.error ?? "AI 请求未完成"
+            chatError = resp.error ?? L("AI 请求未完成")
             if resp.json["code"]?.stringValue == "stale" { clearConversation() }
         }
     }
 
     private func providerLabel(_ p: String?) -> String {
         switch p {
-        case "doubao_ark": return "豆包·方舟"
-        case "openai_compatible": return "OpenAI 兼容"
+        case "doubao_ark": return L("豆包·方舟")
+        case "openai_compatible": return L("OpenAI 兼容")
         case nil: return "—"
         default: return p ?? "—"
         }
@@ -530,38 +530,38 @@ private struct MicrophonePanel: View {
     @State private var loadedOnce = false
 
     private let sources: [(String, String)] = [
-        ("onboard", "板载麦克风"),
-        ("external", "外接 · J2＋J9"),
-        ("both", "板载＋外接（J2＋J9）"),
-        ("bluetooth", "蓝牙耳机")
+        ("onboard", L("板载麦克风")),
+        ("external", L("外接 · J2＋J9")),
+        ("both", L("板载＋外接（J2＋J9）")),
+        ("bluetooth", L("蓝牙耳机"))
     ]
 
     var body: some View {
-        StudioCard("麦克风输入源", systemImage: "mic.fill") {
+        StudioCard(L("麦克风输入源"), systemImage: "mic.fill") {
             if passwordDenied {
-                InlineMessage(text: "请求被后端拒绝（403）：请确认登录会话与请求校验；若后端要求网页密码请先设置。")
+                InlineMessage(text: L("请求被后端拒绝（403）：请确认登录会话与请求校验；若后端要求网页密码请先设置。"))
             } else {
                 if let error { InlineMessage(text: error) }
                 if let message { Banner(kind: .ok, text: message) }
                 if let mic {
-                    InfoRow(label: "当前输入源", value: sourceLabel(mic.text("microphone_source")), systemImage: "mic")
+                    InfoRow(label: L("当前输入源"), value: sourceLabel(mic.text("microphone_source")), systemImage: "mic")
                     if let cap = mic.text("capture_state") {
-                        InfoRow(label: "采集状态", value: cap, systemImage: "waveform")
+                        InfoRow(label: L("采集状态"), value: cap, systemImage: "waveform")
                     }
                     if let listening = mic["listening"]?.boolValue {
-                        InfoRow(label: "监听中", value: listening ? "是" : "否", systemImage: "ear")
+                        InfoRow(label: L("监听中"), value: listening ? L("是") : L("否"), systemImage: "ear")
                     }
                     if let level = mic.num("level") {
-                        InfoRow(label: "电平", value: Format.fixed(level, 3), systemImage: "waveform.path.ecg")
+                        InfoRow(label: L("电平"), value: Format.fixed(level, 3), systemImage: "waveform.path.ecg")
                     }
                     if let warning = mic.text("warning"), !warning.isEmpty {
                         Banner(kind: .warn, text: warning)
                     }
                     if mic.flag("self_test") || test?.flag("self_test") == true || test?.flag("listening") == true {
-                        Banner(kind: .info, text: "自测进行中：页面每 1 秒续期 keepalive，离开页面不会自动停止，请点「停止自测」。")
+                        Banner(kind: .info, text: L("自测进行中：页面每 1 秒续期 keepalive，离开页面不会自动停止，请点「停止自测」。"))
                     }
                 } else if !loadedOnce {
-                    Text("正在读取麦克风状态…").font(.caption).foregroundStyle(.secondary)
+                    Text(L("正在读取麦克风状态…")).font(.caption).foregroundStyle(.secondary)
                 }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                     ForEach(sources, id: \.0) { source, label in
@@ -572,17 +572,17 @@ private struct MicrophonePanel: View {
                     }
                 }
                 HStack(spacing: 8) {
-                    ActionButton(title: "开始自测", systemImage: "play.circle.fill", tint: .green,
+                    ActionButton(title: L("开始自测"), systemImage: "play.circle.fill", tint: .green,
                                  busy: busyKey == "test-start", disabled: busyKey != nil || passwordDenied) {
                         selfTest("start")
                     }
-                    ActionButton(title: "停止自测", systemImage: "stop.circle.fill", tint: .orange,
+                    ActionButton(title: L("停止自测"), systemImage: "stop.circle.fill", tint: .orange,
                                  busy: busyKey == "test-stop", disabled: busyKey != nil || passwordDenied) {
                         selfTest("stop")
                     }
                 }
-                RawJSONDisclosure(title: "麦克风状态原始 JSON", value: mic.map { .object($0) })
-                RawJSONDisclosure(title: "自测状态原始 JSON", value: test.map { .object($0) })
+                RawJSONDisclosure(title: L("麦克风状态原始 JSON"), value: mic.map { .object($0) })
+                RawJSONDisclosure(title: L("自测状态原始 JSON"), value: test.map { .object($0) })
             }
         }
         .task {
@@ -621,7 +621,7 @@ private struct MicrophonePanel: View {
             if r.status == 403 { passwordDenied = true }
             error = r.error
         } else {
-            error = r.error ?? "读不到麦克风状态"
+            error = r.error ?? L("读不到麦克风状态")
         }
         let t = await client.get("/api/microphone-test", timeout: 8)
         if t.ok { test = t.json["data"]?.objectValue }
@@ -636,12 +636,12 @@ private struct MicrophonePanel: View {
             busyKey = nil
             if r.ok {
                 mic = r.json["data"]?.objectValue
-                message = "输入源已切换为：\(sourceLabel(source))"
+                message = L("输入源已切换为：%@", String(describing: sourceLabel(source)))
             } else {
-                if r.status == 403 && r.json["error"]?.stringValue?.contains("更新") == true {
+                if r.status == 403 && r.json["error"]?.stringValue?.contains(L("更新")) == true {
                     error = r.error
                 } else {
-                    error = r.error ?? "切换输入源失败"
+                    error = r.error ?? L("切换输入源失败")
                 }
             }
         }
@@ -656,9 +656,9 @@ private struct MicrophonePanel: View {
             busyKey = nil
             if r.ok {
                 test = r.json["data"]?.objectValue
-                message = action == "start" ? "自测已开始" : "自测已停止"
+                message = action == "start" ? L("自测已开始") : L("自测已停止")
             } else {
-                error = r.error ?? "自测操作失败"
+                error = r.error ?? L("自测操作失败")
             }
         }
     }
@@ -695,82 +695,82 @@ private struct VoiceBluetoothPanel: View {
         return list.enumerated().compactMap { index, d in
             let addr = d.text("address") ?? ""
             guard !addr.isEmpty else { return nil }
-            let name = d.text("name") ?? d.text("alias") ?? "未命名设备"
-            let detail = [d.text("configured") == nil ? nil : "已配对", d.text("connected") == "true" ? "已连接" : nil, d.text("rssi").map { "信号 \($0)" }].compactMap { $0 }.joined(separator: " · ")
+            let name = d.text("name") ?? d.text("alias") ?? L("未命名设备")
+            let detail = [d.text("configured") == nil ? nil : L("已配对"), d.text("connected") == "true" ? L("已连接") : nil, d.text("rssi").map { L("信号 %@", String(describing: $0)) }].compactMap { $0 }.joined(separator: " · ")
             return BluetoothDevice(id: "\(addr)-\(index)", address: addr, name: name, detail: detail)
         }
     }
 
     var body: some View {
-        StudioCard("语音蓝牙", systemImage: "headphones") {
+        StudioCard(L("语音蓝牙"), systemImage: "headphones") {
             if passwordDenied {
-                InlineMessage(text: "请求被后端拒绝（403）：请确认登录会话与请求校验；若后端要求网页密码请先设置。")
+                InlineMessage(text: L("请求被后端拒绝（403）：请确认登录会话与请求校验；若后端要求网页密码请先设置。"))
             } else {
                 if let error { InlineMessage(text: error) }
                 if let message { Banner(kind: .ok, text: message) }
                 if let bt {
                     let scan = bt.dict("scan")
                     if let configured = bt["configured"]?.objectValue, !configured.isEmpty {
-                        InfoRow(label: "已配对耳机", value: (configured.text("name") ?? "—") + " · " + (configured.text("address") ?? "—"), systemImage: "headphones")
+                        InfoRow(label: L("已配对耳机"), value: (configured.text("name") ?? "—") + " · " + (configured.text("address") ?? "—"), systemImage: "headphones")
                     } else {
-                        InfoRow(label: "已配对耳机", value: "无", systemImage: "headphones")
+                        InfoRow(label: L("已配对耳机"), value: L("无"), systemImage: "headphones")
                     }
                     if let comp = bt["component"]?.objectValue, !comp.isEmpty {
-                        InfoRow(label: "蓝牙录音组件", value: comp.text("state") ?? (comp.flag("ready") ? "就绪" : "未知"), systemImage: "puzzlepiece.extension")
+                        InfoRow(label: L("蓝牙录音组件"), value: comp.text("state") ?? (comp.flag("ready") ? L("就绪") : L("未知")), systemImage: "puzzlepiece.extension")
                     }
                     if let waiting = bt.text("waiting"), !waiting.isEmpty {
-                        InfoRow(label: "正在等待耳机", value: waiting, systemImage: "hourglass")
+                        InfoRow(label: L("正在等待耳机"), value: waiting, systemImage: "hourglass")
                     }
                     if scan.flag("running") {
                         HStack(spacing: 6) {
                             ProgressView().controlSize(.small)
-                            Text("正在搜索附近蓝牙设备…").font(.caption).foregroundStyle(.orange)
+                            Text(L("正在搜索附近蓝牙设备…")).font(.caption).foregroundStyle(.orange)
                         }
                     }
-                    RawJSONDisclosure(title: "语音蓝牙完整状态", value: .object(bt))
+                    RawJSONDisclosure(title: L("语音蓝牙完整状态"), value: .object(bt))
                 } else {
-                    Text("正在读取语音蓝牙状态…").font(.caption).foregroundStyle(.secondary)
+                    Text(L("正在读取语音蓝牙状态…")).font(.caption).foregroundStyle(.secondary)
                 }
-                LabeledTextField(label: "耳机蓝牙地址（AA:BB:CC:DD:EE:FF）", text: $address, placeholder: "从下方设备列表选择或手动输入")
+                LabeledTextField(label: L("耳机蓝牙地址（AA:BB:CC:DD:EE:FF）"), text: $address, placeholder: L("从下方设备列表选择或手动输入"))
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                    ActionButton(title: "搜索设备", systemImage: "magnifyingglass", tint: .blue,
+                    ActionButton(title: L("搜索设备"), systemImage: "magnifyingglass", tint: .blue,
                                  busy: busyKey == "scan", disabled: busyKey != nil) {
                         btAction("scan")
                     }
-                    ActionButton(title: "停止搜索", systemImage: "stop.circle", tint: .orange,
+                    ActionButton(title: L("停止搜索"), systemImage: "stop.circle", tint: .orange,
                                  busy: busyKey == "stop-scan", disabled: busyKey != nil) {
                         btAction("stop-scan")
                     }
-                    ActionButton(title: "配对耳机", systemImage: "link.badge.plus", tint: .indigo,
+                    ActionButton(title: L("配对耳机"), systemImage: "link.badge.plus", tint: .indigo,
                                  busy: busyKey == "pair", disabled: busyKey != nil || address.trimmingCharacters(in: .whitespaces).isEmpty) {
                         btAction("pair", address: address)
                     }
-                    ActionButton(title: "连接耳机", systemImage: "headphones.circle", tint: .green,
+                    ActionButton(title: L("连接耳机"), systemImage: "headphones.circle", tint: .green,
                                  busy: busyKey == "connect", disabled: busyKey != nil || address.trimmingCharacters(in: .whitespaces).isEmpty) {
                         btAction("connect", address: address)
                     }
-                    ActionButton(title: "断开耳机", systemImage: "xmark.circle", tint: .secondary,
+                    ActionButton(title: L("断开耳机"), systemImage: "xmark.circle", tint: .secondary,
                                  busy: busyKey == "disconnect", disabled: busyKey != nil || address.trimmingCharacters(in: .whitespaces).isEmpty) {
                         btAction("disconnect", address: address)
                     }
-                    ActionButton(title: "忘记耳机", systemImage: "trash", tint: .red,
+                    ActionButton(title: L("忘记耳机"), systemImage: "trash", tint: .red,
                                  busy: busyKey == "forget", disabled: busyKey != nil || address.trimmingCharacters(in: .whitespaces).isEmpty) {
                         btAction("forget", address: address)
                     }
                 }
                 HStack(spacing: 8) {
-                    ActionButton(title: "安装蓝牙录音组件", systemImage: "square.and.arrow.down", tint: .purple,
+                    ActionButton(title: L("安装蓝牙录音组件"), systemImage: "square.and.arrow.down", tint: .purple,
                                  busy: busyKey == "install-component", disabled: busyKey != nil) {
                         installComponent()
                     }
-                    ActionButton(title: "重启鸭子", systemImage: "restart", tint: .red,
+                    ActionButton(title: L("重启鸭子"), systemImage: "restart", tint: .red,
                                  disabled: busyKey != nil) {
                         askReboot = true
                     }
                 }
                 if !devices.isEmpty {
                     Divider()
-                    Text("搜索到的设备").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Text(L("搜索到的设备")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     ForEach(devices) { d in
                         HStack(spacing: 8) {
                             VStack(alignment: .leading, spacing: 1) {
@@ -781,7 +781,7 @@ private struct VoiceBluetoothPanel: View {
                                 }
                             }
                             Spacer()
-                            Button("选这个") {
+                            Button(L("选这个")) {
                                 address = d.address
                             }
                             .buttonStyle(SoftActionButtonStyle(tint: .blue))
@@ -804,11 +804,11 @@ private struct VoiceBluetoothPanel: View {
                 }
             }
         }
-        .confirmationDialog("确定重启鸭子？", isPresented: $askReboot, titleVisibility: .visible) {
-            Button("重启鸭子", role: .destructive) { btAction("reboot") }
-            Button("取消", role: .cancel) {}
+        .confirmationDialog(L("确定重启鸭子？"), isPresented: $askReboot, titleVisibility: .visible) {
+            Button(L("重启鸭子"), role: .destructive) { btAction("reboot") }
+            Button(L("取消"), role: .cancel) {}
         } message: {
-            Text("重启会断开当前连接并卸力，请先扶稳鸭子并等待约 20 秒；确认网络与电源稳定。")
+            Text(L("重启会断开当前连接并卸力，请先扶稳鸭子并等待约 20 秒；确认网络与电源稳定。"))
         }
     }
 
@@ -822,7 +822,7 @@ private struct VoiceBluetoothPanel: View {
             passwordDenied = true
             error = r.error
         } else {
-            error = r.error ?? "读不到语音蓝牙状态"
+            error = r.error ?? L("读不到语音蓝牙状态")
         }
     }
 
@@ -838,12 +838,12 @@ private struct VoiceBluetoothPanel: View {
             busyKey = nil
             if r.ok {
                 bt = r.json["data"]?.objectValue
-                message = "语音蓝牙操作已完成：\(action)"
+                message = L("语音蓝牙操作已完成：%@", String(describing: action))
                 if action == "scan" || action == "stop-scan" || action == "reboot" {
-                    message = action == "reboot" ? "已发送重启指令，等待鸭子重新上线" : "搜索状态已更新"
+                    message = action == "reboot" ? L("已发送重启指令，等待鸭子重新上线") : L("搜索状态已更新")
                 }
             } else {
-                error = r.error ?? "语音蓝牙操作失败：\(action)"
+                error = r.error ?? L("语音蓝牙操作失败：%@", String(describing: action))
             }
         }
     }
@@ -856,10 +856,10 @@ private struct VoiceBluetoothPanel: View {
             let r = await client.post("/api/voice-components", body: ["action": "install"], timeout: 20)
             busyKey = nil
             if r.ok {
-                message = "已开始后台安装蓝牙录音组件，可在上方状态与日志中查看进度"
+                message = L("已开始后台安装蓝牙录音组件，可在上方状态与日志中查看进度")
                 await loadBT()
             } else {
-                error = r.error ?? "安装蓝牙录音组件失败"
+                error = r.error ?? L("安装蓝牙录音组件失败")
             }
         }
     }

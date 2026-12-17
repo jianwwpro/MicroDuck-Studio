@@ -67,7 +67,7 @@ final class LANScanner: ObservableObject {
         let targets = Self.scanTargets()
         subnets = targets.subnets
         guard !targets.hosts.isEmpty else {
-            error = "没有检测到可扫描的 Wi-Fi 局域网接口。请先让 iPhone 和鸭子连接到同一个 Wi-Fi。"
+            error = L("没有检测到可扫描的 Wi-Fi 局域网接口。请先让 iPhone 和鸭子连接到同一个 Wi-Fi。")
             scanning = false
             completed = true
             return

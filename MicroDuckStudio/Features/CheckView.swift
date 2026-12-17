@@ -30,13 +30,13 @@ struct CheckView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Banner(kind: .warn, text: "体检会真实驱动鸭子，请先确认周围空间")
+                Banner(kind: .warn, text: L("体检会真实驱动鸭子，请先确认周围空间"))
                 liveHeader
                 recordCard
                 fixedDriveCard
                 openReportCard
                 recordsCard
-                RawJSONDisclosure(title: "体检快照（check.op view）", value: view.map { .object($0) })
+                RawJSONDisclosure(title: L("体检快照（check.op view）"), value: view.map { .object($0) })
             }
             .padding(16)
         }
@@ -70,15 +70,15 @@ struct CheckView: View {
     // MARK: - 头部
 
     private var liveHeader: some View {
-        StudioCard("现在", systemImage: "figure.walk.motion", trailing: AnyView(
-            Pill(text: st?.posture.label ?? "未读到", color: st?.posture.tint ?? .secondary, systemImage: st?.posture.symbol)
+        StudioCard(L("现在"), systemImage: "figure.walk.motion", trailing: AnyView(
+            Pill(text: st?.posture.label ?? L("未读到"), color: st?.posture.tint ?? .secondary, systemImage: st?.posture.symbol)
         )) {
-            InfoRow(label: "姿势", value: st?.posture.label ?? "—", systemImage: "figure.stand")
+            InfoRow(label: L("姿势"), value: st?.posture.label ?? "—", systemImage: "figure.stand")
             if let g = st?.gravity, g.count == 3 {
-                InfoRow(label: "重力", value: g.map { Format.fixed($0, 2) }.joined(separator: ", "), systemImage: "arrow.down", monospaced: true)
+                InfoRow(label: L("重力"), value: g.map { Format.fixed($0, 2) }.joined(separator: ", "), systemImage: "arrow.down", monospaced: true)
             }
             if let tilt = st?.tiltDeg {
-                InfoRow(label: "倾角", value: Format.fixed(tilt, 1, unit: "°"), systemImage: "angle")
+                InfoRow(label: L("倾角"), value: Format.fixed(tilt, 1, unit: "°"), systemImage: "angle")
             }
             if let msg = message {
                 Banner(kind: messageOK ? .ok : .warn, text: msg)
@@ -89,7 +89,7 @@ struct CheckView: View {
     // MARK: - 录一段
 
     private var recordCard: some View {
-        StudioCard("录一段", systemImage: "record.circle") {
+        StudioCard(L("录一段"), systemImage: "record.circle") {
             if let rec = recording {
                 if let drive = rec["drive"]?.objectValue {
                     drivingView(rec: rec, drive: drive)
@@ -100,12 +100,12 @@ struct CheckView: View {
                 let refActions = actions.filter { $0.flag("ref") }
                 let normalActions = actions.filter { !$0.flag("ref") }
                 if !refActions.isEmpty {
-                    actionGroup("量 IMU", refActions)
+                    actionGroup(L("量 IMU"), refActions)
                 }
                 if !normalActions.isEmpty {
-                    actionGroup("站和走", normalActions)
+                    actionGroup(L("站和走"), normalActions)
                 } else if actions.isEmpty {
-                    Text("暂无可用体检动作").foregroundStyle(.orange)
+                    Text(L("暂无可用体检动作")).foregroundStyle(.orange)
                 }
             }
         }
@@ -130,15 +130,15 @@ struct CheckView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
-                Text("正在录「\(rec.text("label") ?? "动作")」").font(.subheadline.weight(.semibold))
+                Text(L("正在录「%@」", String(describing: rec.text("label") ?? L("动作")))).font(.subheadline.weight(.semibold))
             }
-            InfoRow(label: "已录", value: "\(Format.fixed(rec.num("seconds") ?? 0, 1, unit: " 秒")) · \(rec.int("frames") ?? 0) 帧", systemImage: "timer")
+            InfoRow(label: L("已录"), value: L("%@ · %@ 帧", String(describing: Format.fixed(rec.num("seconds") ?? 0, 1, unit: L(" 秒"))), String(describing: rec.int("frames") ?? 0)), systemImage: "timer")
             HStack(spacing: 8) {
-                ActionButton(title: "结束并保存", systemImage: "stop.circle.fill", tint: .green, prominent: true,
+                ActionButton(title: L("结束并保存"), systemImage: "stop.circle.fill", tint: .green, prominent: true,
                              busy: busyKey == "stop-save", disabled: busyKey != nil) {
                     Task { await stopRecording(discard: false) }
                 }
-                ActionButton(title: "丢掉这一段", systemImage: "trash.fill", tint: .red,
+                ActionButton(title: L("丢掉这一段"), systemImage: "trash.fill", tint: .red,
                              busy: busyKey == "stop-discard", disabled: busyKey != nil) {
                     Task { await stopRecording(discard: true) }
                 }
@@ -150,12 +150,12 @@ struct CheckView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
-                Text("按固定指令走「\(rec.text("label") ?? "动作")」").font(.subheadline.weight(.semibold))
+                Text(L("按固定指令走「%@」", String(describing: rec.text("label") ?? L("动作")))).font(.subheadline.weight(.semibold))
             }
-            InfoRow(label: "阶段", value: drive.text("phase") ?? "—", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
-            InfoRow(label: "剩余", value: Format.fixed(drive.num("left_s") ?? 0, 1, unit: " 秒"), systemImage: "timer")
-            InfoRow(label: "参数", value: "满杆 \(Format.fixed(drive.num("pct") ?? 0, 0, unit: "%")) · 保持 \(Format.fixed(drive.num("hold_s") ?? 0, 1, unit: " 秒"))", systemImage: "slider.horizontal.3")
-            ActionButton(title: "停（归零，记录照样保存）", systemImage: "stop.fill", tint: .red, prominent: true,
+            InfoRow(label: L("阶段"), value: drive.text("phase") ?? "—", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+            InfoRow(label: L("剩余"), value: Format.fixed(drive.num("left_s") ?? 0, 1, unit: L(" 秒")), systemImage: "timer")
+            InfoRow(label: L("参数"), value: L("满杆 %@ · 保持 %@", String(describing: Format.fixed(drive.num("pct") ?? 0, 0, unit: "%")), String(describing: Format.fixed(drive.num("hold_s") ?? 0, 1, unit: L(" 秒")))), systemImage: "slider.horizontal.3")
+            ActionButton(title: L("停（归零，记录照样保存）"), systemImage: "stop.fill", tint: .red, prominent: true,
                          busy: busyKey == "drive-stop", disabled: busyKey != nil) {
                 run("drive-stop") { await client.cmd("check.op", ["op": "drive_stop"], timeout: 8) }
             }
@@ -165,7 +165,7 @@ struct CheckView: View {
     // MARK: - 固定指令走
 
     private var fixedDriveCard: some View {
-        StudioCard("按固定指令走", systemImage: "point.topleft.down.to.point.bottomright.curvepath.fill") {
+        StudioCard(L("按固定指令走"), systemImage: "point.topleft.down.to.point.bottomright.curvepath.fill") {
             if let drive = view?["drive"]?.objectValue {
                 let acts = drive["actions"]?.arrayValue?.compactMap(\.stringValue) ?? []
                 let ok = drive.flag("ok")
@@ -173,10 +173,10 @@ struct CheckView: View {
                 if !ok, let why = drive.text("why"), !why.isEmpty {
                     Banner(kind: .warn, text: why)
                 } else if !standing {
-                    Banner(kind: .warn, text: "先让鸭子站起来并启动走路策略（现在：\(st?.posture.label ?? "未知")）")
+                    Banner(kind: .warn, text: L("先让鸭子站起来并启动走路策略（现在：%@）", String(describing: st?.posture.label ?? L("未知"))))
                 }
                 if !acts.isEmpty {
-                    Picker("动作", selection: $driveAction) {
+                    Picker(L("动作"), selection: $driveAction) {
                         ForEach(acts, id: \.self) { key in
                             Text(actionLabel(key)).tag(key)
                         }
@@ -184,10 +184,10 @@ struct CheckView: View {
                     .pickerStyle(.segmented)
                 }
                 HStack(spacing: 8) {
-                    LabeledTextField(label: "速度 % 满杆", text: $drivePct, placeholder: "70", keyboard: .numberPad)
-                    LabeledTextField(label: "保持 秒", text: $driveSeconds, placeholder: "4", keyboard: .decimalPad)
+                    LabeledTextField(label: L("速度 % 满杆"), text: $drivePct, placeholder: "70", keyboard: .numberPad)
+                    LabeledTextField(label: L("保持 秒"), text: $driveSeconds, placeholder: "4", keyboard: .decimalPad)
                 }
-                ActionButton(title: "按固定指令开始走", systemImage: "play.fill", tint: .orange, prominent: true,
+                ActionButton(title: L("按固定指令开始走"), systemImage: "play.fill", tint: .orange, prominent: true,
                              busy: busyKey == "drive-start", disabled: busyKey != nil || !ok || !standing || recording != nil) {
                     startFixedDrive()
                 }
@@ -202,15 +202,15 @@ struct CheckView: View {
         if let open = openRecord {
             let meta = open.dict("meta")
             let report = open.dict("report")
-            StudioCard("报告：\(meta.text("label") ?? "记录")", systemImage: "doc.text.magnifyingglass", trailing: AnyView(
-                Button("收起") { openRecord = nil }.font(.caption.weight(.semibold))
+            StudioCard(L("报告：%@", String(describing: meta.text("label") ?? L("记录"))), systemImage: "doc.text.magnifyingglass", trailing: AnyView(
+                Button(L("收起")) { openRecord = nil }.font(.caption.weight(.semibold))
             )) {
                 if let at = meta.num("at") {
-                    InfoRow(label: "时间", value: Format.time(at), systemImage: "clock")
+                    InfoRow(label: L("时间"), value: Format.time(at), systemImage: "clock")
                 }
-                InfoRow(label: "时长 / 帧数", value: "\(Format.fixed(meta.num("seconds") ?? 0, 1, unit: " 秒")) · \(meta.int("frames") ?? 0) 帧", systemImage: "timer")
+                InfoRow(label: L("时长 / 帧数"), value: L("%@ · %@ 帧", String(describing: Format.fixed(meta.num("seconds") ?? 0, 1, unit: L(" 秒"))), String(describing: meta.int("frames") ?? 0)), systemImage: "timer")
                 if let ok = report["ok"]?.boolValue {
-                    Banner(kind: ok ? .ok : .warn, text: ok ? "后端已算出报告" : (report.text("why") ?? "这一段没算出来"))
+                    Banner(kind: ok ? .ok : .warn, text: ok ? L("后端已算出报告") : (report.text("why") ?? L("这一段没算出来")))
                 }
                 if let notes = report["notes"]?.arrayValue, !notes.isEmpty {
                     ForEach(Array(notes.enumerated()), id: \.offset) { _, n in
@@ -218,13 +218,13 @@ struct CheckView: View {
                     }
                 }
                 if let summary = meta["summary"], !summary.isNull {
-                    RawJSONDisclosure(title: "摘要（summary）", value: summary)
+                    RawJSONDisclosure(title: L("摘要（summary）"), value: summary)
                 }
                 if let body = report["body"], !body.isNull {
-                    RawJSONDisclosure(title: "身体姿态报告（body）", value: body)
+                    RawJSONDisclosure(title: L("身体姿态报告（body）"), value: body)
                 }
                 if let suspects = report["suspects"]?.arrayValue, !suspects.isEmpty {
-                    Text("先查哪").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Text(L("先查哪")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     ForEach(Array(suspects.enumerated()), id: \.offset) { index, s in
                         let o = s.objectValue ?? [:]
                         Text("\(index + 1). \(o.text("label") ?? "—") \(o.text("id") ?? "")：\((o["why"]?.arrayValue ?? []).compactMap(\.stringValue).joined(separator: "；"))")
@@ -232,35 +232,35 @@ struct CheckView: View {
                     }
                 }
                 if let joints = report["joints"]?.arrayValue, !joints.isEmpty {
-                    RawJSONDisclosure(title: "15 个关节逐项（joints）", value: .array(joints))
+                    RawJSONDisclosure(title: L("15 个关节逐项（joints）"), value: .array(joints))
                 }
                 if let pairs = report["pairs"]?.arrayValue, !pairs.isEmpty {
-                    RawJSONDisclosure(title: "左右对比（pairs）", value: .array(pairs))
+                    RawJSONDisclosure(title: L("左右对比（pairs）"), value: .array(pairs))
                 }
-                RawJSONDisclosure(title: "完整报告 JSON（含步态 / 对比 / 落点）", value: .object(open))
+                RawJSONDisclosure(title: L("完整报告 JSON（含步态 / 对比 / 落点）"), value: .object(open))
                 Divider()
-                Text("人工落点与备注").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text(L("人工落点与备注")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 HStack(spacing: 8) {
-                    LabeledTextField(label: "往前 cm", text: $editFwd, placeholder: "负数=往后", keyboard: .numbersAndPunctuation)
-                    LabeledTextField(label: "往左 cm", text: $editLeft, placeholder: "负数=往右", keyboard: .numbersAndPunctuation)
+                    LabeledTextField(label: L("往前 cm"), text: $editFwd, placeholder: L("负数=往后"), keyboard: .numbersAndPunctuation)
+                    LabeledTextField(label: L("往左 cm"), text: $editLeft, placeholder: L("负数=往右"), keyboard: .numbersAndPunctuation)
                 }
-                LabeledTextField(label: "备注", text: $editNote, placeholder: "最多 80 字")
+                LabeledTextField(label: L("备注"), text: $editNote, placeholder: L("最多 80 字"))
                 HStack(spacing: 8) {
-                    ActionButton(title: meta.flag("keep") ? "取消留着" : "留着", systemImage: "star.fill", tint: .orange,
+                    ActionButton(title: meta.flag("keep") ? L("取消留着") : L("留着"), systemImage: "star.fill", tint: .orange,
                                  busy: busyKey == "keep", disabled: busyKey != nil) {
                         Task { await editRecord(keep: !meta.flag("keep")); }
                     }
-                    ActionButton(title: "保存落点 / 备注", systemImage: "square.and.arrow.down.fill", tint: .green,
+                    ActionButton(title: L("保存落点 / 备注"), systemImage: "square.and.arrow.down.fill", tint: .green,
                                  busy: busyKey == "edit", disabled: busyKey != nil) {
                         Task { await editRecord(keep: nil) }
                     }
                 }
                 HStack(spacing: 8) {
-                    ActionButton(title: "导出原始数据", systemImage: "square.and.arrow.up.fill", tint: .blue,
+                    ActionButton(title: L("导出原始数据"), systemImage: "square.and.arrow.up.fill", tint: .blue,
                                  busy: busyKey == "export", disabled: busyKey != nil) {
                         Task { await exportRecord(meta.text("id") ?? "") }
                     }
-                    ActionButton(title: "删除这一段", systemImage: "trash.fill", tint: .red, prominent: true,
+                    ActionButton(title: L("删除这一段"), systemImage: "trash.fill", tint: .red, prominent: true,
                                  busy: busyKey == "delete", disabled: busyKey != nil) {
                         Task { await deleteRecord(meta.text("id") ?? "") }
                     }
@@ -271,25 +271,25 @@ struct CheckView: View {
     }
 
     private var recordsCard: some View {
-        StudioCard("记录", systemImage: "list.bullet.rectangle") {
+        StudioCard(L("记录"), systemImage: "list.bullet.rectangle") {
             if records.isEmpty {
-                EmptyHint(text: "还没有体检记录。先录一段「站着不动」试试。", systemImage: "record.circle")
+                EmptyHint(text: L("还没有体检记录。先录一段「站着不动」试试。"), systemImage: "record.circle")
             } else {
                 ForEach(Array(records.enumerated()), id: \.offset) { _, r in
                     HStack(alignment: .top, spacing: 10) {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 5) {
-                                Text(r.text("label") ?? "记录").font(.subheadline.weight(.semibold))
+                                Text(r.text("label") ?? L("记录")).font(.subheadline.weight(.semibold))
                                 if r.flag("keep") { Image(systemName: "star.fill").font(.caption2).foregroundStyle(.orange) }
                             }
-                            Text("\(timeText(r.num("at"))) · \(Format.fixed(r.num("seconds") ?? 0, 1, unit: " 秒"))")
+                            Text("\(timeText(r.num("at"))) · \(Format.fixed(r.num("seconds") ?? 0, 1, unit: L(" 秒")))")
                                 .font(.footnote).foregroundStyle(.secondary)
                             if let summary = r["summary"]?.objectValue, !summary.isEmpty {
                                 Text(summaryText(summary)).font(.footnote).lineLimit(3)
                             }
                         }
                         Spacer(minLength: 4)
-                        Button("看") {
+                        Button(L("看")) {
                             Task { await showRecord(r.text("id") ?? "") }
                         }
                         .buttonStyle(SoftActionButtonStyle(tint: .blue))
@@ -309,7 +309,7 @@ struct CheckView: View {
             view = data
             recording = data["recording"]?.objectValue
         } else {
-            message = "读不到体检数据：\(r.message)"
+            message = L("读不到体检数据：%@", String(describing: r.message))
             messageOK = false
         }
     }
@@ -338,10 +338,10 @@ struct CheckView: View {
             if r.ok {
                 recording = r.data?["recording"]?.objectValue ?? r.data?.objectValue
                 messageOK = true
-                message = "已开始录「\(r.data?["recording"]?.objectValue?.text("label") ?? actionLabel(action))」"
+                message = L("已开始录「%@」", String(describing: r.data?["recording"]?.objectValue?.text("label") ?? actionLabel(action)))
             } else {
                 messageOK = false
-                message = "没开始录：\(r.message)"
+                message = L("没开始录：%@", String(describing: r.message))
                 client.notifyResult(r)
             }
         }
@@ -357,15 +357,15 @@ struct CheckView: View {
         if r.ok {
             messageOK = true
             if let saved = r.data?["saved"]?.boolValue, !saved {
-                message = "这一段没存：\(r.data?["why"]?.stringValue ?? "后端未说明")"
+                message = L("这一段没存：%@", String(describing: r.data?["why"]?.stringValue ?? L("后端未说明")))
                 messageOK = discard
             } else {
-                message = discard ? "这一段已丢掉" : "这一段已保存"
+                message = discard ? L("这一段已丢掉") : L("这一段已保存")
             }
             if let id = r.data?["id"]?.stringValue { await showRecord(id) }
         } else {
             messageOK = false
-            message = "结束没成：\(r.message)"
+            message = L("结束没成：%@", String(describing: r.message))
         }
         await load()
     }
@@ -385,10 +385,10 @@ struct CheckView: View {
             if r.ok {
                 recording = r.data?["recording"]?.objectValue ?? r.data?.objectValue
                 messageOK = true
-                message = "按固定指令开始走，页面会保持心跳；可随时点停。"
+                message = L("按固定指令开始走，页面会保持心跳；可随时点停。")
             } else {
                 messageOK = false
-                message = "没开始走：\(r.message)"
+                message = L("没开始走：%@", String(describing: r.message))
                 client.notifyResult(r)
             }
         }
@@ -402,7 +402,7 @@ struct CheckView: View {
             fillEditFields(data.dict("meta"))
         } else {
             messageOK = false
-            message = "打不开记录：\(r.message)"
+            message = L("打不开记录：%@", String(describing: r.message))
         }
     }
 
@@ -425,12 +425,12 @@ struct CheckView: View {
         busyKey = nil
         if r.ok {
             messageOK = true
-            message = "记录已更新"
+            message = L("记录已更新")
             await load()
             await showRecord(id)
         } else {
             messageOK = false
-            message = "更新没成：\(r.message)"
+            message = L("更新没成：%@", String(describing: r.message))
             client.notifyResult(r)
         }
     }
@@ -442,12 +442,12 @@ struct CheckView: View {
         busyKey = nil
         if r.ok {
             messageOK = true
-            message = "已导出：\(r.data?["name"]?.stringValue ?? "原始数据")（完整 JSON 见下方）"
+            message = L("已导出：%@（完整 JSON 见下方）", String(describing: r.data?["name"]?.stringValue ?? L("原始数据")))
             openRecord = mergeExport(r.data, into: openRecord)
-            client.notify("已导出原始数据，可复制下方 JSON")
+            client.notify(L("已导出原始数据，可复制下方 JSON"))
         } else {
             messageOK = false
-            message = "导出没成：\(r.message)"
+            message = L("导出没成：%@", String(describing: r.message))
             client.notifyResult(r)
         }
     }
@@ -466,11 +466,11 @@ struct CheckView: View {
         if r.ok {
             openRecord = nil
             messageOK = true
-            message = "已删除"
+            message = L("已删除")
             await load()
         } else {
             messageOK = false
-            message = "删除没成：\(r.message)"
+            message = L("删除没成：%@", String(describing: r.message))
             client.notifyResult(r)
         }
     }
@@ -481,7 +481,7 @@ struct CheckView: View {
         Task {
             let r = await work()
             busyKey = nil
-            if !r.ok { messageOK = false; message = "操作没成：\(r.message)" }
+            if !r.ok { messageOK = false; message = L("操作没成：%@", String(describing: r.message)) }
             client.notifyResult(r)
         }
     }
@@ -490,7 +490,7 @@ struct CheckView: View {
 
     private func boolText(_ v: Bool?) -> String {
         guard let v else { return "—" }
-        return v ? "是" : "否"
+        return v ? L("是") : L("否")
     }
 
     private func numberField(_ s: String) -> JSONValue {
@@ -521,14 +521,14 @@ struct CheckView: View {
                 let back = Format.fixed(ref.num("back") ?? 0, 1, unit: "°")
                 let right = ref.num("right").map { Format.fixed($0, 1, unit: "°") } ?? ""
                 let yaw = ref.num("yaw").map { Format.fixed($0, 1, unit: "°") } ?? ""
-                return "对背板（\(kind)）：前后 \(back) 左右 \(right) 转向 \(yaw)"
+                return L("对背板（%@）：前后 %@ 左右 %@ 转向 %@", String(describing: kind), String(describing: back), String(describing: right), String(describing: yaw))
             }
-            return "对背板基准：这一段不能用"
+            return L("对背板基准：这一段不能用")
         }
         var parts: [String] = []
-        if let pitch = s.num("pitch") { parts.append("前后 \(Format.fixed(pitch, 1, unit: "°"))") }
-        if let roll = s.num("roll") { parts.append("左右 \(Format.fixed(roll, 1, unit: "°"))") }
-        if let yaw = s.num("yaw") { parts.append("转向 \(Format.fixed(yaw, 1, unit: "°"))") }
+        if let pitch = s.num("pitch") { parts.append(L("前后 %@", String(describing: Format.fixed(pitch, 1, unit: "°")))) }
+        if let roll = s.num("roll") { parts.append(L("左右 %@", String(describing: Format.fixed(roll, 1, unit: "°")))) }
+        if let yaw = s.num("yaw") { parts.append(L("转向 %@", String(describing: Format.fixed(yaw, 1, unit: "°")))) }
         return parts.isEmpty ? "—" : parts.joined(separator: " · ")
     }
 }

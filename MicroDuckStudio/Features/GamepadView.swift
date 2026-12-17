@@ -24,7 +24,7 @@ struct GamepadView: View {
                 remoteCard
                 actionCard
                 physicalCard
-                RawJSONDisclosure(title: "手柄快照（pad）", value: client.pad.map { .object($0.raw) })
+                RawJSONDisclosure(title: L("手柄快照（pad）"), value: client.pad.map { .object($0.raw) })
             }
             .padding(16)
         }
@@ -53,17 +53,17 @@ struct GamepadView: View {
 
     private var guidance: some View {
         let (kind, text): (Banner.Kind, String) = {
-            guard client.connection.isOpen else { return (.warn, "还没连上 Studio，摇杆暂时发不出去。") }
+            guard client.connection.isOpen else { return (.warn, L("还没连上 Studio，摇杆暂时发不出去。")) }
             switch posture {
-            case .walking: return (.ok, "正在走：松开摇杆会停下并站稳。")
-            case .policy: return (.ok, "策略已启动：推左摇杆走路，右摇杆转身。")
-            case .holding: return (.warn, "站着但走路策略没启动，推摇杆不会动。先点「开始走」。")
-            case .sitting: return (.warn, "鸭子坐着：先点「站起来」，站稳后再「开始走」。")
-            case .limp: return (.warn, "已卸力或急停：先扶稳并点「站起来」。")
-            case .starting, .homing: return (.info, "主程序正在启动或回站姿，请稍等。")
-            case .servoSession: return (.warn, "正在调舵机：先离开舵机页并交还主程序。")
-            case .commissioning: return (.warn, "标定模式：不能用手柄遥控走路。")
-            default: return (.info, "当前姿势：\(posture.label)。")
+            case .walking: return (.ok, L("正在走：松开摇杆会停下并站稳。"))
+            case .policy: return (.ok, L("策略已启动：推左摇杆走路，右摇杆转身。"))
+            case .holding: return (.warn, L("站着但走路策略没启动，推摇杆不会动。先点「开始走」。"))
+            case .sitting: return (.warn, L("鸭子坐着：先点「站起来」，站稳后再「开始走」。"))
+            case .limp: return (.warn, L("已卸力或急停：先扶稳并点「站起来」。"))
+            case .starting, .homing: return (.info, L("主程序正在启动或回站姿，请稍等。"))
+            case .servoSession: return (.warn, L("正在调舵机：先离开舵机页并交还主程序。"))
+            case .commissioning: return (.warn, L("标定模式：不能用手柄遥控走路。"))
+            default: return (.info, L("当前姿势：%@。", String(describing: posture.label)))
             }
         }()
         return Banner(kind: kind, text: text)
@@ -72,23 +72,23 @@ struct GamepadView: View {
     // MARK: - 遥控摇杆
 
     private var remoteCard: some View {
-        StudioCard("遥控", systemImage: "gamecontroller.fill", trailing: AnyView(
-            Pill(text: driving ? "遥控已开启" : "未开启", color: driving ? .green : .secondary,
+        StudioCard(L("遥控"), systemImage: "gamecontroller.fill", trailing: AnyView(
+            Pill(text: driving ? L("遥控已开启") : L("未开启"), color: driving ? .green : .secondary,
                  systemImage: driving ? "dot.radiowaves.left.and.right" : "pause.fill")
         )) {
-            Picker("摇杆模式", selection: $mode) {
-                Text("走路").tag("drive")
-                Text("转头").tag("head")
+            Picker(L("摇杆模式"), selection: $mode) {
+                Text(L("走路")).tag("drive")
+                Text(L("转头")).tag("head")
             }
             .pickerStyle(.segmented)
 
             HStack(spacing: 16) {
-                VirtualJoystick(value: $left, caption: mode == "drive" ? "左摇杆 · 走" : "左摇杆 · 抬头低头")
-                VirtualJoystick(value: $right, caption: mode == "drive" ? "右摇杆 · 转身" : "右摇杆 · 歪头")
+                VirtualJoystick(value: $left, caption: mode == "drive" ? L("左摇杆 · 走") : L("左摇杆 · 抬头低头"))
+                VirtualJoystick(value: $right, caption: mode == "drive" ? L("右摇杆 · 转身") : L("右摇杆 · 歪头"))
             }
             .frame(maxWidth: .infinity)
 
-            ActionButton(title: driving ? "关闭遥控（先刹车）" : "开启遥控",
+            ActionButton(title: driving ? L("关闭遥控（先刹车）") : L("开启遥控"),
                          systemImage: driving ? "stop.circle.fill" : "play.circle.fill",
                          tint: driving ? .orange : .green, prominent: true) {
                 Task { driving ? await leaveDrive() : await enterDrive() }
@@ -99,28 +99,28 @@ struct GamepadView: View {
     // MARK: - 动作键
 
     private var actionCard: some View {
-        StudioCard("站住与动作", systemImage: "figure.walk.motion") {
+        StudioCard(L("站住与动作"), systemImage: "figure.walk.motion") {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                padButton("stand", "站起来", "figure.stand", .green, timeout: 25)
-                padButton("sit", "坐下", "chair.lounge", .blue, timeout: 20)
-                padButton("walk", "开始走", "figure.walk", .teal, timeout: 20)
-                padButton("stop", "停止策略", "stop.fill", .orange, timeout: 8)
-                padButton("step", "走一小步", "shoeprints.fill", .indigo, timeout: 25)
-                padButton("walk_stop", "停下站好", "hand.raised.fill", .brown, timeout: 8)
+                padButton("stand", L("站起来"), "figure.stand", .green, timeout: 25)
+                padButton("sit", L("坐下"), "chair.lounge", .blue, timeout: 20)
+                padButton("walk", L("开始走"), "figure.walk", .teal, timeout: 20)
+                padButton("stop", L("停止策略"), "stop.fill", .orange, timeout: 8)
+                padButton("step", L("走一小步"), "shoeprints.fill", .indigo, timeout: 25)
+                padButton("walk_stop", L("停下站好"), "hand.raised.fill", .brown, timeout: 8)
             }
             Divider()
-            Text("技能与声音").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text(L("技能与声音")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                padButton("skill:roulade", "前滚翻", "arrow.triangle.2.circlepath", .purple) {
+                padButton("skill:roulade", L("前滚翻"), "arrow.triangle.2.circlepath", .purple) {
                     await client.padOp("skill", ["name": "roulade"], timeout: 20)
                 }
-                padButton("skill:ground_pick", "低头捡东西", "arrow.down.to.line", .purple) {
+                padButton("skill:ground_pick", L("低头捡东西"), "arrow.down.to.line", .purple) {
                     await client.padOp("skill", ["name": "ground_pick"], timeout: 20)
                 }
-                padButton("sound:chirp", "叫一声", "speaker.wave.2.fill", .pink) {
+                padButton("sound:chirp", L("叫一声"), "speaker.wave.2.fill", .pink) {
                     await client.padOp("sound", ["tag": "chirp"], timeout: 12)
                 }
-                padButton("sound:greet", "打招呼", "hand.wave.fill", .pink) {
+                padButton("sound:greet", L("打招呼"), "hand.wave.fill", .pink) {
                     await client.padOp("sound", ["tag": "greet"], timeout: 12)
                 }
             }
@@ -152,24 +152,24 @@ struct GamepadView: View {
     // MARK: - 本地实体手柄
 
     private var physicalCard: some View {
-        StudioCard("手机连的实体手柄", systemImage: "gamepad") {
+        StudioCard(L("手机连的实体手柄"), systemImage: "gamepad") {
             HStack(spacing: 10) {
                 Image(systemName: gamepad.isConnected ? "checkmark.circle.fill" : "dot.radiowaves.left.and.right")
                     .foregroundStyle(gamepad.isConnected ? .green : .secondary)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(gamepad.isConnected ? (gamepad.name.isEmpty ? "手柄已连接" : gamepad.name) : "未检测到实体手柄")
+                    Text(gamepad.isConnected ? (gamepad.name.isEmpty ? L("手柄已连接") : gamepad.name) : L("未检测到实体手柄"))
                         .font(.subheadline.weight(.semibold))
                     if gamepad.isConnected {
-                        Text(String(format: "左 %.2f, %.2f · 右 %.2f, %.2f", gamepad.lx, gamepad.ly, gamepad.rx, gamepad.ry))
+                        Text(String(format: L("左 %.2f, %.2f · 右 %.2f, %.2f"), gamepad.lx, gamepad.ly, gamepad.rx, gamepad.ry))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
             }
             if !gamepad.isConnected {
-                ActionButton(title: "搜索无线手柄", systemImage: "antenna.radiowaves.left.and.right", tint: .blue) {
+                ActionButton(title: L("搜索无线手柄"), systemImage: "antenna.radiowaves.left.and.right", tint: .blue) {
                     gamepad.startDiscovery()
-                    client.notify("正在搜索附近的手柄…")
+                    client.notify(L("正在搜索附近的手柄…"))
                 }
             }
         }
@@ -198,7 +198,7 @@ struct GamepadView: View {
 
     private func enterDrive() async {
         guard client.connection.isOpen else {
-            client.notify("还没连上 Studio")
+            client.notify(L("还没连上 Studio"))
             return
         }
         let result = await client.padOp("drive", ["open": true], timeout: 8)
@@ -209,7 +209,7 @@ struct GamepadView: View {
         driving = true
         lastStickAt = Date.distantPast
         sendSeq(["op": "mode", "mode": .string(mode)])
-        client.notify("遥控已开启：推摇杆前先确认鸭子已站好并启动走路策略")
+        client.notify(L("遥控已开启：推摇杆前先确认鸭子已站好并启动走路策略"))
     }
 
     private func leaveDrive() async {
@@ -218,7 +218,7 @@ struct GamepadView: View {
         right = .zero
         sendSeq(["op": "stop"])
         let result = await client.padOp("drive", ["on": false], timeout: 8)
-        if !result.ok { client.notifyResult(result) } else { client.notify("已停止遥控") }
+        if !result.ok { client.notifyResult(result) } else { client.notify(L("已停止遥控")) }
     }
 
     private func stepLoop() async {
@@ -265,10 +265,10 @@ struct GamepadView: View {
 
     private var guidanceTextForBlocked: String {
         switch posture {
-        case .holding: return "还没启动走路策略：先点「开始走」"
-        case .sitting: return "坐着不能走：先点「站起来」"
-        case .limp: return "已卸力：先扶稳并站起来"
-        default: return "现在不能遥控移动（\(posture.label)）"
+        case .holding: return L("还没启动走路策略：先点「开始走」")
+        case .sitting: return L("坐着不能走：先点「站起来」")
+        case .limp: return L("已卸力：先扶稳并站起来")
+        default: return L("现在不能遥控移动（%@）", String(describing: posture.label))
         }
     }
 

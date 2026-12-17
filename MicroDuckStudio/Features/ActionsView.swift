@@ -13,13 +13,13 @@ struct ActionsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Banner(kind: .warn, text: "动作会让真实机器人运动，请先扶稳并确认周围空间")
+                Banner(kind: .warn, text: L("动作会让真实机器人运动，请先扶稳并确认周围空间"))
                 overviewCard
                 skillsCard
                 moreMotionsCard
-                RawJSONDisclosure(title: "模型库快照（/api/models）", value: view.map { .object($0) })
-                RawCommandCard(title: "动作原始指令", hint: "直接调用 /api/models/op，例如 bind、unbind、reset_bindings、action_install、action_uninstall。",
-                               buttonTitle: "发送 /api/models/op", text: $rawArgs) { json in
+                RawJSONDisclosure(title: L("模型库快照（/api/models）"), value: view.map { .object($0) })
+                RawCommandCard(title: L("动作原始指令"), hint: L("直接调用 /api/models/op，例如 bind、unbind、reset_bindings、action_install、action_uninstall。"),
+                               buttonTitle: L("发送 /api/models/op"), text: $rawArgs) { json in
                     let resp = await client.post("/api/models/op", body: json, timeout: 60)
                     if resp.ok, let data = resp.json["data"]?.objectValue {
                         await MainActor.run { view = data }
@@ -40,18 +40,18 @@ struct ActionsView: View {
     // MARK: - 总览
 
     private var overviewCard: some View {
-        StudioCard("动作库", systemImage: "figure.play", trailing: AnyView(
+        StudioCard(L("动作库"), systemImage: "figure.play", trailing: AnyView(
             Button { Task { await load(); await loadMoreMotions() } } label: {
                 Image(systemName: "arrow.clockwise")
             }.disabled(loading)
         )) {
-            if loading && view == nil { CenteredProgress(text: "正在读取动作与模型库…") }
+            if loading && view == nil { CenteredProgress(text: L("正在读取动作与模型库…")) }
             if let loadError { InlineMessage(text: loadError) }
             if let view {
                 let cap = view.dict("capabilities")
-                InfoRow(label: "当前配套驱动", value: client.state?.build ?? "—", systemImage: "shippingbox")
-                InfoRow(label: "已加载技能", value: "\((view.list("loaded_skills")).compactMap(\.stringValue).count) 个", systemImage: "checkmark.seal")
-                InfoRow(label: "导入动作", value: view.flag("actions") || !(cap.text("reason")?.isEmpty ?? true) ? (cap.flag("import") ? "可用" : (cap.text("reason") ?? "不可用")) : (cap.flag("import") ? "可用" : "见模型能力"), systemImage: "square.and.arrow.down")
+                InfoRow(label: L("当前配套驱动"), value: client.state?.build ?? "—", systemImage: "shippingbox")
+                InfoRow(label: L("已加载技能"), value: L("%@ 个", String(describing: (view.list("loaded_skills")).compactMap(\.stringValue).count)), systemImage: "checkmark.seal")
+                InfoRow(label: L("导入动作"), value: view.flag("actions") || !(cap.text("reason")?.isEmpty ?? true) ? (cap.flag("import") ? L("可用") : (cap.text("reason") ?? L("不可用"))) : (cap.flag("import") ? L("可用") : L("见模型能力")), systemImage: "square.and.arrow.down")
                 if let reason = cap.text("reason"), !reason.isEmpty {
                     Banner(kind: .warn, text: reason)
                 }
@@ -59,7 +59,7 @@ struct ActionsView: View {
                     InlineMessage(text: err)
                 }
             } else if !loading {
-                EmptyHint(text: "还没读到动作库", systemImage: "figure.play")
+                EmptyHint(text: L("还没读到动作库"), systemImage: "figure.play")
             }
         }
     }
@@ -83,43 +83,43 @@ struct ActionsView: View {
             let name = a.text("name") ?? skill
             let state = a.text("state") ?? ""
             let ready = state == "loaded"
-            let duration = durations.num(skill).map { "约 \(Format.fixed($0, 1)) 秒" } ?? ""
+            let duration = durations.num(skill).map { L("约 %@ 秒", String(describing: Format.fixed($0, 1))) } ?? ""
             out.append(SkillItem(id: "action-\(a.text("id") ?? skill)", name: name, skill: skill, ready: ready,
-                                 kind: a.flag("loaded") ? "官方动作" : "导入动作",
-                                 detail: [duration, ready ? "已加载" : "未加载/未装上"].filter { !$0.isEmpty }.joined(separator: " · ")))
+                                 kind: a.flag("loaded") ? L("官方动作") : L("导入动作"),
+                                 detail: [duration, ready ? L("已加载") : L("未加载/未装上")].filter { !$0.isEmpty }.joined(separator: " · ")))
         }
         for value in view.list("manual_actions") {
             guard let m = value.objectValue, let skill = m.text("skill") else { continue }
             let ready = loaded.contains(skill) || m.text("state") == "loaded"
             out.append(SkillItem(id: "manual-\(m.text("name") ?? skill)", name: m.text("name") ?? skill, skill: skill,
-                                 ready: ready, kind: "手动动作", detail: ready ? "已加载" : "主程序未加载"))
+                                 ready: ready, kind: L("手动动作"), detail: ready ? L("已加载") : L("主程序未加载")))
         }
         // 固定内置动作即使不在 actions 里也给出入口；后端会以自己的姿态判断为准。
         let builtins: [(String, String, String)] = [
-            ("roulade", "前滚翻", "翻完自动回正（需要足够空间）"),
-            ("ground_pick", "捡东西", "低头用嘴/头捡东西"),
-            ("kick_left", "踢左脚", "单脚踢"),
-            ("kick_right", "踢右脚", "单脚踢"),
+            ("roulade", L("前滚翻"), L("翻完自动回正（需要足够空间）")),
+            ("ground_pick", L("捡东西"), L("低头用嘴/头捡东西")),
+            ("kick_left", L("踢左脚"), L("单脚踢")),
+            ("kick_right", L("踢右脚"), L("单脚踢")),
         ]
         let existing = Set(out.map(\.skill))
         for b in builtins where !existing.contains(b.0) {
             out.append(SkillItem(id: "builtin-\(b.0)", name: b.1, skill: b.0, ready: true,
-                                 kind: "出厂技能", detail: b.2))
+                                 kind: L("出厂技能"), detail: b.2))
         }
         return out
     }
 
     private var skillsCard: some View {
-        StudioCard("做一次动作", systemImage: "sparkles") {
+        StudioCard(L("做一次动作"), systemImage: "sparkles") {
             let items = skillItems
             if items.isEmpty {
-                EmptyHint(text: "没有可用动作。先确认模型库已加载。", systemImage: "tray")
+                EmptyHint(text: L("没有可用动作。先确认模型库已加载。"), systemImage: "tray")
             } else {
                 ForEach(items) { item in
                     HStack(spacing: 10) {
                         Text(item.name).font(.subheadline.weight(.semibold))
                         Spacer()
-                        Pill(text: item.ready ? "可执行" : "不可用", color: item.ready ? .green : .orange)
+                        Pill(text: item.ready ? L("可执行") : L("不可用"), color: item.ready ? .green : .orange)
                         Button {
                             play(item)
                         } label: {
@@ -128,7 +128,7 @@ struct ActionsView: View {
                         }
                         .buttonStyle(SoftActionButtonStyle(tint: .blue))
                         .disabled(!item.ready || busyKey != nil || !client.connection.isOpen)
-                        .accessibilityLabel("让鸭子做 \(item.name)")
+                        .accessibilityLabel(L("让鸭子做 %@", String(describing: item.name)))
                     }
                     Divider()
                 }
@@ -139,9 +139,9 @@ struct ActionsView: View {
     // MARK: - 更多动作
 
     private var moreMotionsCard: some View {
-        StudioCard("更多动作：倒立 / 跳", systemImage: "figure.gymnastics") {
+        StudioCard(L("更多动作：倒立 / 跳"), systemImage: "figure.gymnastics") {
             HStack(spacing: 8) {
-                ActionButton(title: "停止倒立/跳并回站姿", systemImage: "stop.circle.fill", tint: .orange, prominent: true,
+                ActionButton(title: L("停止倒立/跳并回站姿"), systemImage: "stop.circle.fill", tint: .orange, prominent: true,
                              busy: busyKey == "more-stop", disabled: busyKey != nil) {
                     run("more-stop") {
                         let r = await client.post("/api/more-motions", body: ["op": "stop"], timeout: 8)
@@ -149,7 +149,7 @@ struct ActionsView: View {
                         return commandResult(from: r)
                     }
                 }
-                ActionButton(title: "刷新更多动作状态", systemImage: "arrow.clockwise", tint: .blue,
+                ActionButton(title: L("刷新更多动作状态"), systemImage: "arrow.clockwise", tint: .blue,
                              busy: busyKey == "more-load", disabled: busyKey != nil) {
                     Task { await loadMoreMotions() }
                 }
@@ -205,7 +205,7 @@ struct ActionsView: View {
             view = data
             loadError = nil
         } else {
-            loadError = resp.error ?? "读不到动作与模型库"
+            loadError = resp.error ?? L("读不到动作与模型库")
         }
     }
 
@@ -227,7 +227,7 @@ struct ActionsView: View {
         Task {
             let r = await client.padOp("skill", ["name": .string(item.skill)], timeout: 20)
             busyKey = nil
-            client.notifyResult(r, success: "鸭子在做「\(item.name)」")
+            client.notifyResult(r, success: L("鸭子在做「%@」", String(describing: item.name)))
         }
     }
 

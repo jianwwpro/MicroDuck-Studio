@@ -1,3 +1,5 @@
+[简体中文](README.md) | [English](README.en.md)
+
 # MicroDuck Studio for iOS
 
 原生 iOS / iPadOS 客户端（SwiftUI + SceneKit + GameController），用于连接鸭子上的官方 **Microduck Studio** 后端（Starlette 提供的 `/ws` 实时协议与 `/api/*` HTTP API），在 iPhone / iPad 上查看状态、遥控、调舵机、管理动作与模型，并进入官方 Studio 的其余功能页面。
@@ -86,7 +88,7 @@ xcodebuild -project MicroDuckStudio.xcodeproj \
 | **手柄** | 虚拟双摇杆（走路 / 转头）、开启/关闭遥控、站起/坐下/开始走/停止/走一小步/停下站好、前滚翻/捡东西/叫一声/打招呼快捷动作；iPhone 连接的 MFi / Xbox / PlayStation 等实体手柄摇杆与 A/B/X/Y 叠加映射。 |
 | **舵机** | 进入自动 `servo.open`、离开自动 `servo.close {if_idle:true}`；总线/舵机状态、急停卸力、扫描、全部扭矩、15 颗舵机行（位置/角度/电压/温度/状态与滑杆 `goal`）、官方姿势（零位 / 站姿 / 坐姿 / 折叠）、灵动开关、停止运动、保存 / 调用 / 删除姿态、**新舵机编号**（找舵机 0–253、选择要改的舵机与目标位置、写 ID 后自动重新扫描）、`servo.op` 原始指令。 |
 | **动作** | 模型库中的技能/手动动作执行（`pad.op skill`）、更多动作（倒立 / 跳）的停止与 P 调节、原始 `/api/models/op` 指令与模型库快照。 |
-| **更多** | 标定 / 写进主程序、IMU 安装方向、走路体检、调参、模型库、玩法、手柄按键、传感器、配网、软件更新、AI 与语音、SSH 远程登录、电池、日志与诊断、服务器与安全。 |
+| **更多** | 标定 / 写进主程序、IMU 安装方向、走路体检、调参、模型库、玩法、手柄按键、传感器、配网、软件更新、AI 与语音、SSH 远程登录、电池、日志与诊断、服务器与安全、界面语言、退出登录。 |
 
 各页面的逐项完成度与限制见 [FEATURE_MATRIX.md](FEATURE_MATRIX.md)。
 
@@ -98,7 +100,8 @@ xcodebuild -project MicroDuckStudio.xcodeproj \
 ios/MicroDuckStudio/
 ├── project.yml                         # XcodeGen 工程描述（Swift 5，iOS 17+）
 ├── MicroDuckStudio.xcodeproj/          # xcodegen 生成的 Xcode 工程
-├── README.md
+├── README.md                           # 中文 README
+├── README.en.md                        # English README
 ├── FEATURE_MATRIX.md                   # 官方功能对照与完成度（诚实标注 partial / 未实现）
 ├── PROTOCOL.md                         # 官方 /ws 与 /api/* 协议摘要
 ├── APP_STORE_REVIEW.md                 # App Store 上架检查、演示模式说明、审核备注与隐私政策草稿
@@ -117,7 +120,8 @@ ios/MicroDuckStudio/
     │   ├── StudioClient.swift          # HTTP / WebSocket / 心跳 / 重连 / 命令回执 / 模型同步 / 演示模式
     │   ├── DemoData.swift              # 演示模式内置样例数据与模拟响应（不访问网络）
     │   ├── GamepadManager.swift        # GameController 实体手柄接入
-    │   └── LANScanner.swift            # 局域网扫描发现 Studio（/24 + /healthz）
+    │   ├── LANScanner.swift            # 局域网扫描发现 Studio（/24 + /healthz）
+    │   └── Localization.swift          # 运行时本地化：跟随系统 / 简体中文 / English
     ├── UI/
     │   ├── Components.swift            # 卡片、按钮、Banner、导航行、顶栏卸力等
     │   ├── Duck3DView.swift            # SceneKit 官方 CAD 鸭子模型、模型缓存（失败时降级简化几何体）
@@ -127,7 +131,10 @@ ios/MicroDuckStudio/
     └── Resources/
         ├── model.json                  # 官方鸭子模型元数据
         ├── meshes.bin                  # 官方鸭子网格（约 2.7 MB）
-        └── MODEL_NOTICE.md             # 模型来源与 Apache-2.0 说明
+        ├── en.json                     # English 翻译词典
+        ├── MODEL_NOTICE.md             # 模型来源与 Apache-2.0 说明
+        ├── en.lproj/InfoPlist.strings  # English Info.plist 文案
+        └── zh-Hans.lproj/InfoPlist.strings # 中文 Info.plist 文案
 ```
 
 `Features/` 主要文件：`LoginView`、`MainShell`、`DashboardView`、`GamepadView`、`ServosView`、`ActionsView`、`MoreView`、`CalibrationView`、`ImuView`、`TuneView`、`CheckView`、`ModelsView`、`PlayView`、`PadKeysView`、`SensorsView`、`NetworkView`、`UpdatesView`、`AISettingsView`、`SshView`、`BatteryView`、`LogsDiagnosticsView`、`ServerSettingsView`。
@@ -142,6 +149,7 @@ ios/MicroDuckStudio/
 - **3D 姿态**：`Duck3DView` 读取打包的官方 `model.json` / `meshes.bin`，按后端 `state` 中的 15 个关节角与重力向量驱动骨架/关节，执行 Z-up 到 Y-up（绕 X 轴 -90°）转换；加载失败时降级为简化几何体鸭子，不影响其它功能。
 - **原始 JSON 指令**：对于页面上尚未做成完整表单的后端能力，保留与官方 `/ws`、`/api/*` 一致的原始指令入口，并在页面和文档中明确标注 partial，方便排障和与原版后端联调。
 - **错误处理**：后端非 2xx 或 `{ok:false}` 时展示 `error/reason` 字符串；`UpdatesView` 仅展示 `opError` 文本，不展开完整错误 JSON；`ServerSettingsView` 的备份恢复若被维护阻塞条件拒绝，会直接显示后端返回的错误。
+- **本地化**：界面文案统一经 `L(...)` 运行时查找 `Resources/en.json`；`AppLanguage` 持久化「跟随系统 / 简体中文 / English」并在切换后刷新根视图；`InfoPlist.strings` 提供本地化的本地网络权限说明。
 
 ---
 
@@ -168,7 +176,7 @@ ios/MicroDuckStudio/
 - **官方情绪列表（13 种 `robot.do` 情绪）**：未提供可点击的官方情绪播放按钮；动作页只列出模型库技能、手动动作与内置技能。
 - **手机说话 `/m` 与板载 ASR**：不提供 `/m` 手机录音页、`/api/asr` 上传识别，也没有处理 `/ca.crt` 安装引导。
 - **配网后的自动新地址探测 / 切换**：网络切换导致断线后，本 App 不会自动扫描并跳转到鸭子的新地址；需要用户重新连接热点并手动在「服务器与安全」修改地址、重连。
-- **多语言**：不提供官方网页的中文 / English / Русский 切换，界面为中文。
+- **俄语（Русский）**：App 界面支持简体中文 / English，但未提供官方网页的 Русский。
 
 ### 部分实现（partial）
 
@@ -188,7 +196,7 @@ ios/MicroDuckStudio/
 ### 与官方网页的形态差异
 
 - 官方是单页 Web（Preact + Three.js）多页面布局；本 App 是原生 SwiftUI，使用 5 个底部 Tab + 「更多」聚合页重新组织入口。
-- 没有实现官方网页的完整国际化（中文 / English / Русский），界面语言为中文。
+- 界面支持简体中文 / English（默认跟随系统，可在「更多 → 界面语言」切换）；未实现官方网页的 Русский。
 - 原网页的图表、缩略图、部分拖拽交互、WebRTC 播放器、TTS 播放控件等未移植。
 
 ### 官方当前也受限的能力

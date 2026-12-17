@@ -11,37 +11,37 @@ struct MainShell: View {
             TabView(selection: $tab) {
                 NavigationStack {
                     DashboardView(selectedTab: $tab)
-                        .studioScreen("总览")
+                        .studioScreen(L("总览"))
                 }
-                .tabItem { Label("总览", systemImage: "house.fill") }
+                .tabItem { Label(L("总览"), systemImage: "house.fill") }
                 .tag(0)
 
                 NavigationStack {
                     GamepadView()
-                        .studioScreen("手柄")
+                        .studioScreen(L("手柄"))
                 }
-                .tabItem { Label("手柄", systemImage: "gamecontroller.fill") }
+                .tabItem { Label(L("手柄"), systemImage: "gamecontroller.fill") }
                 .tag(1)
 
                 NavigationStack {
                     ServosView()
-                        .studioScreen("舵机")
+                        .studioScreen(L("舵机"))
                 }
-                .tabItem { Label("舵机", systemImage: "slider.horizontal.3") }
+                .tabItem { Label(L("舵机"), systemImage: "slider.horizontal.3") }
                 .tag(2)
 
                 NavigationStack {
                     ActionsView()
-                        .studioScreen("动作")
+                        .studioScreen(L("动作"))
                 }
-                .tabItem { Label("动作", systemImage: "figure.play") }
+                .tabItem { Label(L("动作"), systemImage: "figure.play") }
                 .tag(3)
 
                 NavigationStack {
                     MoreView()
-                        .studioScreen("更多")
+                        .studioScreen(L("更多"))
                 }
-                .tabItem { Label("更多", systemImage: "ellipsis.circle.fill") }
+                .tabItem { Label(L("更多"), systemImage: "ellipsis.circle.fill") }
                 .tag(4)
             }
             .tint(.blue)
@@ -78,12 +78,12 @@ extension MainShell {
         HStack(spacing: 8) {
             Image(systemName: "sparkles").font(.caption.weight(.bold))
             VStack(alignment: .leading, spacing: 1) {
-                Text("演示模式").font(.caption.weight(.bold))
-                Text("内置样例数据，不会连接或控制真实机器人")
+                Text(L("演示模式")).font(.caption.weight(.bold))
+                Text(L("内置样例数据，不会连接或控制真实机器人"))
                     .font(.caption2).opacity(0.85)
             }
             Spacer(minLength: 4)
-            Button("退出演示") { client.exitDemoMode() }
+            Button(L("退出演示")) { client.exitDemoMode() }
                 .font(.caption.weight(.bold))
                 .padding(.horizontal, 10).padding(.vertical, 5)
                 .background(.white.opacity(0.20), in: Capsule())

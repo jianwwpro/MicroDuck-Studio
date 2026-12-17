@@ -14,7 +14,7 @@ struct CalibrationView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Banner(kind: .warn, text: "写进主程序会先卸力并重启主程序，请先扶稳鸭子")
+                Banner(kind: .warn, text: L("写进主程序会先卸力并重启主程序，请先扶稳鸭子"))
                 readinessCard
                 previewCard
                 commitCard
@@ -26,11 +26,11 @@ struct CalibrationView: View {
         .onAppear {
             if let job = st?.commitJob { _ = job }
         }
-        .confirmationDialog("确认写进主程序？", isPresented: $askCommit, titleVisibility: .visible) {
-            Button("扶稳了，开始写入并重启", role: .destructive) { Task { await commit() } }
-            Button("取消", role: .cancel) {}
+        .confirmationDialog(L("确认写进主程序？"), isPresented: $askCommit, titleVisibility: .visible) {
+            Button(L("扶稳了，开始写入并重启"), role: .destructive) { Task { await commit() } }
+            Button(L("取消"), role: .cancel) {}
         } message: {
-            Text("鸭子会先全部卸力，主程序会重启约 20 秒。重启期间不要松手，除非发生危险请点右上角卸力。")
+            Text(L("鸭子会先全部卸力，主程序会重启约 20 秒。重启期间不要松手，除非发生危险请点右上角卸力。"))
         }
     }
 
@@ -38,14 +38,14 @@ struct CalibrationView: View {
 
     private var readinessTrailing: AnyView {
         if let ready = st?.commitReady {
-            return AnyView(Pill(text: ready ? "可以写入" : "还没准备好", color: ready ? .green : .orange,
+            return AnyView(Pill(text: ready ? L("可以写入") : L("还没准备好"), color: ready ? .green : .orange,
                                 systemImage: ready ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"))
         }
-        return AnyView(Pill(text: "未知", color: .secondary))
+        return AnyView(Pill(text: L("未知"), color: .secondary))
     }
 
     private var readinessCard: some View {
-        StudioCard("写入准备情况", systemImage: "checklist", trailing: AnyView(readinessTrailing)) {
+        StudioCard(L("写入准备情况"), systemImage: "checklist", trailing: AnyView(readinessTrailing)) {
             if let items = st?.commit["items"]?.arrayValue?.compactMap(\.objectValue), !items.isEmpty {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                     HStack(alignment: .top, spacing: 8) {
@@ -53,7 +53,7 @@ struct CalibrationView: View {
                             .foregroundStyle(item.flag("ok") ? .green : .orange)
                             .font(.subheadline)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(item.text("label") ?? "检查项").font(.subheadline.weight(.medium))
+                            Text(item.text("label") ?? L("检查项")).font(.subheadline.weight(.medium))
                             if let txt = item.text("text"), !txt.isEmpty {
                                 Text(txt).font(.footnote)
                             }
@@ -63,7 +63,7 @@ struct CalibrationView: View {
                 }
             }
             if let job = st?.commitJob {
-                JSONFieldsView(object: job, title: "正在进行的写入任务")
+                JSONFieldsView(object: job, title: L("正在进行的写入任务"))
             }
         }
     }
@@ -71,15 +71,15 @@ struct CalibrationView: View {
     // MARK: - 预览
 
     private var previewCard: some View {
-        StudioCard("预览要写入什么", systemImage: "doc.text.magnifyingglass") {
-            ActionButton(title: "预览要写什么", systemImage: "eye.fill", tint: .blue, prominent: true,
+        StudioCard(L("预览要写入什么"), systemImage: "doc.text.magnifyingglass") {
+            ActionButton(title: L("预览要写什么"), systemImage: "eye.fill", tint: .blue, prominent: true,
                          busy: busyKey == "preview", disabled: busyKey != nil) {
                 Task { await reloadPreview() }
             }
             if let error { InlineMessage(text: error) }
             if let preview {
                 if let obj = preview.objectValue, !obj.isEmpty {
-                    JSONFieldsView(object: obj, title: "预览结果")
+                    JSONFieldsView(object: obj, title: L("预览结果"))
                 } else {
                     Text(preview.prettyDescription).font(.system(size: 11, design: .monospaced))
                         .textSelection(.enabled)
@@ -92,11 +92,11 @@ struct CalibrationView: View {
     }
 
     private var commitCard: some View {
-        StudioCard("写进主程序", systemImage: "square.and.arrow.down.on.square.fill") {
+        StudioCard(L("写进主程序"), systemImage: "square.and.arrow.down.on.square.fill") {
             if st?.commitReady == false {
-                Banner(kind: .warn, text: "准备项未满足，后端可能拒绝写入")
+                Banner(kind: .warn, text: L("准备项未满足，后端可能拒绝写入"))
             }
-            ActionButton(title: "写进主程序（卸力并重启）", systemImage: "exclamationmark.arrow.triangle.2.circlepath",
+            ActionButton(title: L("写进主程序（卸力并重启）"), systemImage: "exclamationmark.arrow.triangle.2.circlepath",
                          tint: .red, prominent: true, busy: busyKey == "commit", disabled: busyKey != nil) {
                 askCommit = true
             }
@@ -108,7 +108,7 @@ struct CalibrationView: View {
     @ViewBuilder
     private var progressCard: some View {
         if let p = client.commitProgress {
-            StudioCard("写入进度", systemImage: p.isFinished ? (p.ok == true ? "checkmark.seal.fill" : "xmark.octagon.fill") : "arrow.triangle.2.circlepath") {
+            StudioCard(L("写入进度"), systemImage: p.isFinished ? (p.ok == true ? "checkmark.seal.fill" : "xmark.octagon.fill") : "arrow.triangle.2.circlepath") {
                 HStack(spacing: 8) {
                     if !p.isFinished { ProgressView().controlSize(.small) }
                     Text(p.title).font(.subheadline.weight(.semibold))
@@ -125,7 +125,7 @@ struct CalibrationView: View {
                 if !p.detail.isEmpty {
                     JSONFieldsView(object: p.detail)
                 }
-                RawJSONDisclosure(title: "完整 commit 事件", value: .object([
+                RawJSONDisclosure(title: L("完整 commit 事件"), value: .object([
                     "phase": .string(p.phase),
                     "msg": .string(p.msg),
                     "ok": p.ok.map { .bool($0) } ?? .null,
@@ -147,10 +147,10 @@ struct CalibrationView: View {
         if result.ok {
             preview = result.data ?? result.raw
             previewAt = Date()
-            client.notify("预览已更新")
+            client.notify(L("预览已更新"))
         } else {
             error = result.message
-            client.notify("预览没成功：\(result.message)")
+            client.notify(L("预览没成功：%@", String(describing: result.message)))
         }
     }
 
@@ -161,10 +161,10 @@ struct CalibrationView: View {
         let result = await client.cmd("calib.op", ["op": "commit"], timeout: 20)
         busyKey = nil
         if result.ok {
-            client.notify("已开始写入，主程序将重启，请扶稳鸭子")
+            client.notify(L("已开始写入，主程序将重启，请扶稳鸭子"))
         } else {
             error = result.message
-            client.notify("没开始写入：\(result.message)")
+            client.notify(L("没开始写入：%@", String(describing: result.message)))
         }
     }
 }
