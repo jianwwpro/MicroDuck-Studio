@@ -1,0 +1,508 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		06660DBF069E8132AB346722 /* AISettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81844F294BCC0E2914D8B5FA /* AISettingsView.swift */; };
+		06E8A3D35883E4C15EF52F5F /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C54C583F068069905CB56B44 /* LoginView.swift */; };
+		0704FAAF556CD687D478427E /* DemoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5DDD4E30B480AFE6AEA958 /* DemoData.swift */; };
+		16562583495926DA222DEB76 /* CheckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB9B48DC88B61C74910C4C8D /* CheckView.swift */; };
+		176B6C49EF4A0542FE25B1CF /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A203217F15FFB6D70764BE3 /* Models.swift */; };
+		201B2D17BEBFF6FA3E71B5A4 /* ServerSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B42CCFD630C3C31B0355A72 /* ServerSettingsView.swift */; };
+		29E49361A1CDBDC13133FB16 /* MainShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E306830BFC56A439A08EF45E /* MainShell.swift */; };
+		335449F76C7509CF4F5CAF0C /* ActionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFFBE41E561FF49A241C31EC /* ActionsView.swift */; };
+		39211411581C2581D3925415 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 19C932D3F1464C58782E0B5D /* Assets.xcassets */; };
+		42A13FFE701B3159C0B64BEE /* CalibrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7474CC218B51C2DA73DE94BB /* CalibrationView.swift */; };
+		491955328B3BB8E8943D9A18 /* NetworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CB90D39A6D5A6D75F424453 /* NetworkView.swift */; };
+		4A69693AC55E2592541F8C28 /* ModelsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEB89E765C7A9D83F08C750F /* ModelsView.swift */; };
+		4F3A096BB8C1C1DCA51D03EF /* MODEL_NOTICE.md in Resources */ = {isa = PBXBuildFile; fileRef = EED6586D97B5F9AD0623C547 /* MODEL_NOTICE.md */; };
+		56634F73629470AF806EDDD0 /* SensorsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9621B416AFB984E187086E56 /* SensorsView.swift */; };
+		5B7DB39866A783723803CD44 /* ImuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC470CBEC066F4D657FB1E92 /* ImuView.swift */; };
+		5BD702B8D564C1F9905E3CCA /* LogsDiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C0896A42911B64AAD9DE0FE /* LogsDiagnosticsView.swift */; };
+		5EA8FF380D868DCEB395300E /* LANScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8519DD9014638021220591F2 /* LANScanner.swift */; };
+		650BA39A1E53EE1856AAA8C7 /* ServosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BBB9C73D017EA4D96CEC6ED /* ServosView.swift */; };
+		689C1A2DC173A77D5C81EE82 /* GamepadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F4E19E75D2BB685B20AACB /* GamepadManager.swift */; };
+		6E18877607B88BA7E6661C29 /* PlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 498A90622F843D51524F7201 /* PlayView.swift */; };
+		76EB888A8B88CD22E866A01A /* JSONValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D807B5FF20809A2D9BC0151 /* JSONValue.swift */; };
+		77B2B007DE664A445A5FEF42 /* MicroDuckStudioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7943CD3920D14C156CCDFD7B /* MicroDuckStudioApp.swift */; };
+		81FC1DD334510AF5DD721ECE /* BatteryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B902040A36E6F117E56F38F3 /* BatteryView.swift */; };
+		91A83E69B48B26CD9930BFCB /* PadKeysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F16D7676CD2450126510BA41 /* PadKeysView.swift */; };
+		92ECE1DD3BE7FFE91BA3244F /* Duck3DView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48C883AF8AEB5B777B1EC8B8 /* Duck3DView.swift */; };
+		A067DD0F61EAFE9783AEE29E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 01D68D082D922F40A43403A6 /* PrivacyInfo.xcprivacy */; };
+		A46D03CEFE5936A1FC77E713 /* RawCommandCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E8D5C85C449E03347D2B8C /* RawCommandCard.swift */; };
+		A8841BC0863D8A70438CB500 /* GamepadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 081A2A79B5D2B414788FFEE7 /* GamepadView.swift */; };
+		AB83B79AAB3DC1255EA9A4F6 /* MoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9C67D0DB44DC68BEF7047C0 /* MoreView.swift */; };
+		B2C61CD70F568D531F53CBC6 /* meshes.bin in Resources */ = {isa = PBXBuildFile; fileRef = B3BB72CDDB6EC1218F147D77 /* meshes.bin */; };
+		C3EF7F58734B8CF0264AA869 /* SshView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99C9372317571A918B12A73A /* SshView.swift */; };
+		CC0B156329EFA3457E3C97A2 /* UpdatesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D56692123B442E8176485099 /* UpdatesView.swift */; };
+		E505974FEB7D5313827956B1 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBA02ACED07C93A61D6C08A8 /* DashboardView.swift */; };
+		E83B6C36694E3317FD7661C1 /* TuneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41D78E9C19B39FE0550FD573 /* TuneView.swift */; };
+		E8D21EF5B55FEAAB0BF923AA /* model.json in Resources */ = {isa = PBXBuildFile; fileRef = 7AD3214F497ACA7DA3A26C58 /* model.json */; };
+		ECFE2894D5FBD57BD42A5A17 /* LanScanPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D8FF26E740AF6ADC825170A /* LanScanPanel.swift */; };
+		F22DC60F1081E009EFB693A2 /* StudioClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3376AE2B79308D76E5945941 /* StudioClient.swift */; };
+		F31F726829FDEB942F12D9FB /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 883C9D4B848AA595C9AF60C4 /* Components.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		01D68D082D922F40A43403A6 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		081A2A79B5D2B414788FFEE7 /* GamepadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamepadView.swift; sourceTree = "<group>"; };
+		19C932D3F1464C58782E0B5D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2D807B5FF20809A2D9BC0151 /* JSONValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONValue.swift; sourceTree = "<group>"; };
+		3376AE2B79308D76E5945941 /* StudioClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioClient.swift; sourceTree = "<group>"; };
+		41D78E9C19B39FE0550FD573 /* TuneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TuneView.swift; sourceTree = "<group>"; };
+		48C883AF8AEB5B777B1EC8B8 /* Duck3DView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Duck3DView.swift; sourceTree = "<group>"; };
+		498A90622F843D51524F7201 /* PlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayView.swift; sourceTree = "<group>"; };
+		5B42CCFD630C3C31B0355A72 /* ServerSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSettingsView.swift; sourceTree = "<group>"; };
+		6638AE9E7D1CC31A5C764BC6 /* MicroDuckStudio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MicroDuckStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6BBB9C73D017EA4D96CEC6ED /* ServosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServosView.swift; sourceTree = "<group>"; };
+		6C0896A42911B64AAD9DE0FE /* LogsDiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsDiagnosticsView.swift; sourceTree = "<group>"; };
+		7474CC218B51C2DA73DE94BB /* CalibrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalibrationView.swift; sourceTree = "<group>"; };
+		7943CD3920D14C156CCDFD7B /* MicroDuckStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicroDuckStudioApp.swift; sourceTree = "<group>"; };
+		7AD3214F497ACA7DA3A26C58 /* model.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = model.json; sourceTree = "<group>"; };
+		81844F294BCC0E2914D8B5FA /* AISettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AISettingsView.swift; sourceTree = "<group>"; };
+		8519DD9014638021220591F2 /* LANScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LANScanner.swift; sourceTree = "<group>"; };
+		883C9D4B848AA595C9AF60C4 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		9621B416AFB984E187086E56 /* SensorsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorsView.swift; sourceTree = "<group>"; };
+		99C9372317571A918B12A73A /* SshView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SshView.swift; sourceTree = "<group>"; };
+		9A203217F15FFB6D70764BE3 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		9CB90D39A6D5A6D75F424453 /* NetworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkView.swift; sourceTree = "<group>"; };
+		9D8FF26E740AF6ADC825170A /* LanScanPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanScanPanel.swift; sourceTree = "<group>"; };
+		A2E8D5C85C449E03347D2B8C /* RawCommandCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RawCommandCard.swift; sourceTree = "<group>"; };
+		A7F4E19E75D2BB685B20AACB /* GamepadManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamepadManager.swift; sourceTree = "<group>"; };
+		AA5DDD4E30B480AFE6AEA958 /* DemoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoData.swift; sourceTree = "<group>"; };
+		AEB89E765C7A9D83F08C750F /* ModelsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsView.swift; sourceTree = "<group>"; };
+		B3BB72CDDB6EC1218F147D77 /* meshes.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; path = meshes.bin; sourceTree = "<group>"; };
+		B902040A36E6F117E56F38F3 /* BatteryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryView.swift; sourceTree = "<group>"; };
+		BBA02ACED07C93A61D6C08A8 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		C54C583F068069905CB56B44 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		CB9B48DC88B61C74910C4C8D /* CheckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckView.swift; sourceTree = "<group>"; };
+		D56692123B442E8176485099 /* UpdatesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdatesView.swift; sourceTree = "<group>"; };
+		E306830BFC56A439A08EF45E /* MainShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainShell.swift; sourceTree = "<group>"; };
+		EED6586D97B5F9AD0623C547 /* MODEL_NOTICE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = MODEL_NOTICE.md; sourceTree = "<group>"; };
+		F16D7676CD2450126510BA41 /* PadKeysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadKeysView.swift; sourceTree = "<group>"; };
+		F9C67D0DB44DC68BEF7047C0 /* MoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreView.swift; sourceTree = "<group>"; };
+		FC470CBEC066F4D657FB1E92 /* ImuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImuView.swift; sourceTree = "<group>"; };
+		FFFBE41E561FF49A241C31EC /* ActionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionsView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0E9C96809A493831BBCD1527 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B3BB72CDDB6EC1218F147D77 /* meshes.bin */,
+				EED6586D97B5F9AD0623C547 /* MODEL_NOTICE.md */,
+				7AD3214F497ACA7DA3A26C58 /* model.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		5542D1004AAAE6BED061B9D8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6638AE9E7D1CC31A5C764BC6 /* MicroDuckStudio.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		63B2A143B1DD599027D4CD76 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				7943CD3920D14C156CCDFD7B /* MicroDuckStudioApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		7253E792F59F665A73E47366 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				FFFBE41E561FF49A241C31EC /* ActionsView.swift */,
+				81844F294BCC0E2914D8B5FA /* AISettingsView.swift */,
+				B902040A36E6F117E56F38F3 /* BatteryView.swift */,
+				7474CC218B51C2DA73DE94BB /* CalibrationView.swift */,
+				CB9B48DC88B61C74910C4C8D /* CheckView.swift */,
+				BBA02ACED07C93A61D6C08A8 /* DashboardView.swift */,
+				081A2A79B5D2B414788FFEE7 /* GamepadView.swift */,
+				FC470CBEC066F4D657FB1E92 /* ImuView.swift */,
+				C54C583F068069905CB56B44 /* LoginView.swift */,
+				6C0896A42911B64AAD9DE0FE /* LogsDiagnosticsView.swift */,
+				E306830BFC56A439A08EF45E /* MainShell.swift */,
+				AEB89E765C7A9D83F08C750F /* ModelsView.swift */,
+				F9C67D0DB44DC68BEF7047C0 /* MoreView.swift */,
+				9CB90D39A6D5A6D75F424453 /* NetworkView.swift */,
+				F16D7676CD2450126510BA41 /* PadKeysView.swift */,
+				498A90622F843D51524F7201 /* PlayView.swift */,
+				9621B416AFB984E187086E56 /* SensorsView.swift */,
+				5B42CCFD630C3C31B0355A72 /* ServerSettingsView.swift */,
+				6BBB9C73D017EA4D96CEC6ED /* ServosView.swift */,
+				99C9372317571A918B12A73A /* SshView.swift */,
+				41D78E9C19B39FE0550FD573 /* TuneView.swift */,
+				D56692123B442E8176485099 /* UpdatesView.swift */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		7A62E41817D98613E7CAFA8E /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				AA5DDD4E30B480AFE6AEA958 /* DemoData.swift */,
+				A7F4E19E75D2BB685B20AACB /* GamepadManager.swift */,
+				2D807B5FF20809A2D9BC0151 /* JSONValue.swift */,
+				8519DD9014638021220591F2 /* LANScanner.swift */,
+				9A203217F15FFB6D70764BE3 /* Models.swift */,
+				3376AE2B79308D76E5945941 /* StudioClient.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		81C435172F3EF421C802C268 = {
+			isa = PBXGroup;
+			children = (
+				C4E3C8A2CBA89D73B894F7C0 /* MicroDuckStudio */,
+				5542D1004AAAE6BED061B9D8 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C4E3C8A2CBA89D73B894F7C0 /* MicroDuckStudio */ = {
+			isa = PBXGroup;
+			children = (
+				63B2A143B1DD599027D4CD76 /* App */,
+				7A62E41817D98613E7CAFA8E /* Core */,
+				7253E792F59F665A73E47366 /* Features */,
+				0E9C96809A493831BBCD1527 /* Resources */,
+				FFA573882CD2B6FFD253EF54 /* UI */,
+				19C932D3F1464C58782E0B5D /* Assets.xcassets */,
+				01D68D082D922F40A43403A6 /* PrivacyInfo.xcprivacy */,
+			);
+			path = MicroDuckStudio;
+			sourceTree = "<group>";
+		};
+		FFA573882CD2B6FFD253EF54 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				883C9D4B848AA595C9AF60C4 /* Components.swift */,
+				48C883AF8AEB5B777B1EC8B8 /* Duck3DView.swift */,
+				9D8FF26E740AF6ADC825170A /* LanScanPanel.swift */,
+				A2E8D5C85C449E03347D2B8C /* RawCommandCard.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BD204860BE30956697A33C63 /* MicroDuckStudio */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 63BCF92D1352727A69B8792F /* Build configuration list for PBXNativeTarget "MicroDuckStudio" */;
+			buildPhases = (
+				F4FC447E41204D26B8C28138 /* Sources */,
+				A9461436FB5AE9FD88A4A062 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MicroDuckStudio;
+			packageProductDependencies = (
+			);
+			productName = MicroDuckStudio;
+			productReference = 6638AE9E7D1CC31A5C764BC6 /* MicroDuckStudio.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F5066D00F040B86990A25CF1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					BD204860BE30956697A33C63 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 3FB9A3B5A82A93FDB1FD57F3 /* Build configuration list for PBXProject "MicroDuckStudio" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 81C435172F3EF421C802C268;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5542D1004AAAE6BED061B9D8 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BD204860BE30956697A33C63 /* MicroDuckStudio */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A9461436FB5AE9FD88A4A062 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				39211411581C2581D3925415 /* Assets.xcassets in Resources */,
+				4F3A096BB8C1C1DCA51D03EF /* MODEL_NOTICE.md in Resources */,
+				A067DD0F61EAFE9783AEE29E /* PrivacyInfo.xcprivacy in Resources */,
+				B2C61CD70F568D531F53CBC6 /* meshes.bin in Resources */,
+				E8D21EF5B55FEAAB0BF923AA /* model.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F4FC447E41204D26B8C28138 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				06660DBF069E8132AB346722 /* AISettingsView.swift in Sources */,
+				335449F76C7509CF4F5CAF0C /* ActionsView.swift in Sources */,
+				81FC1DD334510AF5DD721ECE /* BatteryView.swift in Sources */,
+				42A13FFE701B3159C0B64BEE /* CalibrationView.swift in Sources */,
+				16562583495926DA222DEB76 /* CheckView.swift in Sources */,
+				F31F726829FDEB942F12D9FB /* Components.swift in Sources */,
+				E505974FEB7D5313827956B1 /* DashboardView.swift in Sources */,
+				0704FAAF556CD687D478427E /* DemoData.swift in Sources */,
+				92ECE1DD3BE7FFE91BA3244F /* Duck3DView.swift in Sources */,
+				689C1A2DC173A77D5C81EE82 /* GamepadManager.swift in Sources */,
+				A8841BC0863D8A70438CB500 /* GamepadView.swift in Sources */,
+				5B7DB39866A783723803CD44 /* ImuView.swift in Sources */,
+				76EB888A8B88CD22E866A01A /* JSONValue.swift in Sources */,
+				5EA8FF380D868DCEB395300E /* LANScanner.swift in Sources */,
+				ECFE2894D5FBD57BD42A5A17 /* LanScanPanel.swift in Sources */,
+				06E8A3D35883E4C15EF52F5F /* LoginView.swift in Sources */,
+				5BD702B8D564C1F9905E3CCA /* LogsDiagnosticsView.swift in Sources */,
+				29E49361A1CDBDC13133FB16 /* MainShell.swift in Sources */,
+				77B2B007DE664A445A5FEF42 /* MicroDuckStudioApp.swift in Sources */,
+				176B6C49EF4A0542FE25B1CF /* Models.swift in Sources */,
+				4A69693AC55E2592541F8C28 /* ModelsView.swift in Sources */,
+				AB83B79AAB3DC1255EA9A4F6 /* MoreView.swift in Sources */,
+				491955328B3BB8E8943D9A18 /* NetworkView.swift in Sources */,
+				91A83E69B48B26CD9930BFCB /* PadKeysView.swift in Sources */,
+				6E18877607B88BA7E6661C29 /* PlayView.swift in Sources */,
+				A46D03CEFE5936A1FC77E713 /* RawCommandCard.swift in Sources */,
+				56634F73629470AF806EDDD0 /* SensorsView.swift in Sources */,
+				201B2D17BEBFF6FA3E71B5A4 /* ServerSettingsView.swift in Sources */,
+				650BA39A1E53EE1856AAA8C7 /* ServosView.swift in Sources */,
+				C3EF7F58734B8CF0264AA869 /* SshView.swift in Sources */,
+				F22DC60F1081E009EFB693A2 /* StudioClient.swift in Sources */,
+				E83B6C36694E3317FD7661C1 /* TuneView.swift in Sources */,
+				CC0B156329EFA3457E3C97A2 /* UpdatesView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0AA0F5E33B8213F102FF2F6E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = 238E8D8857;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MicroDuckStudio/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cn.microduck.studio;
+				PRODUCT_NAME = MicroDuckStudio;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		4F1094BE8CB64CDEF5436C80 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = 238E8D8857;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MicroDuckStudio/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cn.microduck.studio;
+				PRODUCT_NAME = MicroDuckStudio;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		96D6FBC509BE7E673B8F5C19 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BBA0C8A9CC21CADD9F309943 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3FB9A3B5A82A93FDB1FD57F3 /* Build configuration list for PBXProject "MicroDuckStudio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				96D6FBC509BE7E673B8F5C19 /* Debug */,
+				BBA0C8A9CC21CADD9F309943 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		63BCF92D1352727A69B8792F /* Build configuration list for PBXNativeTarget "MicroDuckStudio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0AA0F5E33B8213F102FF2F6E /* Debug */,
+				4F1094BE8CB64CDEF5436C80 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F5066D00F040B86990A25CF1 /* Project object */;
+}
